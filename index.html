@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ca-rrsp-tfsa — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ca-rrsp-tfsa">
-  <meta property="og:description" content="ca-rrsp-tfsa — a simple offline counter for phones, tablets and desktops.">
-  <title>ca-rrsp-tfsa</title>
+  <meta property="og:title" content="Canada RRSP / TFSA / FHSA Optimizer">
+  <meta property="og:description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
+  <title>Canada RRSP / TFSA / FHSA Optimizer</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./tax.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,24 +26,182 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">ca-rrsp-tfsa</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle" dir="ltr">RRSP · TFSA · FHSA</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag" data-text="betaTag">Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <span class="region-pill" id="regionBadge" data-text="regionBadge" dir="ltr">CA · 2026</span>
+        <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="preset-bar" role="group" aria-label="Quick scenarios">
+      <button id="presetHome" type="button" class="chip" data-text="presetHome">First-time buyer ($95k)</button>
+      <button id="presetEarly" type="button" class="chip" data-text="presetEarly">Early career ($48k)</button>
+      <button id="presetPeak" type="button" class="chip" data-text="presetPeak">Peak earner ($185k)</button>
+      <button id="resetBtn" type="button" class="chip chip-ghost" data-text="reset">Reset</button>
+    </div>
+
+    <div class="workspace">
+      <section class="card inputs-card" aria-labelledby="inputsHeading">
+        <div class="card-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Your Canada Tax Profile</h1>
+        </div>
+
+        <div class="row-two">
+          <label class="field">
+            <span data-text="provinceLabel">Province / Territory</span>
+            <select id="province"></select>
+          </label>
+          <label class="field field-year">
+            <span data-text="taxYearLabel">Tax year</span>
+            <select id="taxYear">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="incomeNow" data-text="incomeNowLabel">Current taxable income</label>
+            <span class="rate-badge"><span data-text="mtrNowShort">Marginal rate now</span>: <strong id="mtrNowVal" class="num" dir="ltr">29.65%</strong></span>
+          </div>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="incomeNow" type="number" min="0" max="2000000" step="1000" inputmode="numeric" value="85000">
+          </div>
+          <input id="incomeNowRange" type="range" min="0" max="300000" step="1000" value="85000" aria-label="Current taxable income slider">
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="incomeRetire" data-text="incomeRetireLabel">Expected retirement income</label>
+            <span class="rate-badge"><span data-text="mtrRetireShort">Retirement rate</span>: <strong id="mtrRetireVal" class="num" dir="ltr">19.05%</strong></span>
+          </div>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="incomeRetire" type="number" min="0" max="1000000" step="1000" inputmode="numeric" value="50000">
+          </div>
+          <input id="incomeRetireRange" type="range" min="0" max="200000" step="1000" value="50000" aria-label="Expected retirement income slider">
+        </div>
+
+        <div class="field">
+          <label for="contribution" data-text="contributionLabel">Amount to invest now</label>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="contribution" type="number" min="0" max="1000000" step="500" inputmode="numeric" value="12000">
+          </div>
+        </div>
+
+        <label class="toggle-row" for="fhsaEligible">
+          <input id="fhsaEligible" type="checkbox" checked>
+          <span data-text="fhsaEligibleLabel">First-time home buyer (FHSA eligible)</span>
+        </label>
+
+        <details id="roomDetails" class="room-details">
+          <summary data-text="roomDetailsTitle">Account room &amp; growth assumptions</summary>
+          <div class="room-grid">
+            <label class="field">
+              <span data-text="fhsaRoomLabel">Available FHSA room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="fhsaRoom" type="number" min="0" max="16000" step="500" inputmode="numeric" value="8000">
+              </div>
+            </label>
+            <label class="field">
+              <span data-text="rrspRoomLabel">Available RRSP room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="rrspRoom" type="number" min="0" max="500000" step="500" inputmode="numeric" value="18000">
+              </div>
+            </label>
+            <label class="field">
+              <span data-text="tfsaRoomLabel">Available TFSA room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="tfsaRoom" type="number" min="0" max="200000" step="500" inputmode="numeric" value="7000">
+              </div>
+            </label>
+            <div class="row-two">
+              <label class="field">
+                <span data-text="yearsLabel">Years to retirement</span>
+                <input id="years" type="number" min="1" max="60" step="1" inputmode="numeric" value="20">
+              </label>
+              <label class="field">
+                <span data-text="returnLabel">Expected annual return (%)</span>
+                <input id="returnRate" type="number" min="0" max="20" step="0.5" inputmode="decimal" value="6">
+              </label>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card results-card" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="card-head result-head">
+          <h2 id="resultHeading" data-text="resultHeading">Recommended Contribution Order</h2>
+          <button id="shareBtn" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-text="sharePlan">Share plan</span>
+          </button>
+        </div>
+
+        <div class="priority-banner">
+          <div id="priorityChain" class="priority-chain num" dir="ltr">1. FHSA → 2. RRSP → 3. TFSA</div>
+          <p id="reasonText" class="reason-text"></p>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric">
+            <span class="metric-label" data-text="taxRefundLabel">Est. CRA tax refund</span>
+            <strong id="taxRefundVal" class="metric-val num" dir="ltr">$0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-text="rateSpreadLabel">Rate spread (now − retire)</span>
+            <strong id="spreadVal" class="metric-val num" dir="ltr">0.00%</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label"><span data-text="projectedLabel">Est. after-tax value</span> (<span id="yearsEcho" class="num">20</span> <span data-text="projectedYearsSuffix">yrs</span>)</span>
+            <strong id="projectedVal" class="metric-val num" dir="ltr">$0</strong>
+          </div>
+        </div>
+
+        <div id="allocationList" class="allocation-list"></div>
+
+        <ul id="warningsList" class="warnings-list" hidden></ul>
+
+        <aside class="disclaimer-box">
+          <strong data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</strong>
+          <p data-text="disclaimerBody"></p>
+        </aside>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <div class="dialog-lang">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <p data-text="guideIntro"></p>
+    <h3 data-text="guideHowTitle">How the optimizer works</h3>
+    <p data-text="guideHowBody"></p>
+
+    <h3 data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</h3>
+    <p class="dialog-disclaimer" data-text="disclaimerBody"></p>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -64,6 +223,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -72,6 +232,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
 </body>
 </html>

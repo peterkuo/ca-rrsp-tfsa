@@ -1,41 +1,35 @@
 # ca-rrsp-tfsa 接手紀錄
 
-## 施工前查核與適用條件
+> **發布狀態：待 GH 發布員統一建倉發布**（本機 `v001 · Beta` 已實作、驗收通過並完成乾淨本機 commit；依批次產線規則未執行 `gh repo create`、`git push`、Pages 啟用或 `publish-app.mjs`）。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 基本規格與地區分類
 
-## 預覽編號
+- **Slug / 資料夾**：`ca-rrsp-tfsa`
+- **目標遠端**：`peterkuo/ca-rrsp-tfsa`（預計正式網址：`https://peterkuo.github.io/ca-rrsp-tfsa/`）
+- **版本狀態**：`v001 · Beta`（`version.js` 為 `const RELEASE = 'v001';`，介面頂列低調顯示 `v001 · Beta by TaiOne`）
+- **地區分類**：**(A) 硬法規／硬格式地區限定**，`data-region="CA"`（加拿大 13 省／領地個人所得稅與 CRA FHSA／RRSP／TFSA 限額試算）。
+- **介面語系**：Beta 階段僅提供加拿大官方雙語（`en` 加拿大英文、`fr` 加拿大法文），免硬翻 18 語介面；公開目錄用 `tools/directory-names.json` 已填齊全部 18 語系簡短名稱（含加拿大／CA 識別）。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 檔案分工與功能摘要
 
-## 歷史版本
+- `tax.js`：純離線加拿大 2026 & 2025 聯邦＋13 省／領地邊際稅率與階梯跨界最佳化引擎（含安大略 20%/36% 附加稅、魁北克 16.5% 聯邦減免、BC 2026 最低級距 5.60%、PEI 2026 級距與 CRA 限額）。
+- `app.js`：狀態持久化（`ca-rrsp-tfsa.state.v1`，包在 `try/catch`）、網址 `#` 參數還原與分享摘要（R053）、3 組快速情境預設、重設 4 秒 Undo（R099）、Top Layer `#toast`（R098）與結果條渲染。
+- `locales.js`：`en` 與 `fr` 完整加拿大在地化術語與免責聲明。
+- `index.html` / `style.css`：無印風格實體工具設計（`TASTE.md`），語系切換收折於「？」設定彈窗頂端（R100），結果區與「？」均附離線試算免責聲明與法規年度來源。
+- `tools/icons.mjs`：產生三條漸層高度帳戶柱狀圖示（`icons/app-180.png`, `192.png`, `512.png`）。
+- `offline.html`：由 `tools/prepare-preview.mjs` 自動打包之單檔離線版（含完整 MIT 授權與 `tax.js`）。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+## 已測項目與結果
 
-## 正式站瀏覽統計
+- `node tools/prepare-preview.mjs`：通過，產生 `v001` 與最新 `offline.html`。
+- `node --test tools/verify.mjs`：通過（含加拿大稅率表與跨級距最佳化數學單元測試、18 語公開清單名稱檢查、離線單檔與 SW 一致性）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs ca-rrsp-tfsa`：通過（0 errors, 0 warnings）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs ca-rrsp-tfsa`：通過（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
+- 已執行 `node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add ca-rrsp-tfsa "Canada RRSP / TFSA / FHSA"` 登記本機測試清單。
 
-- 使用 taione 的 GoatCounter，限定正式站 /ca-rrsp-tfsa/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+## 待辦與下一步（GH 發布員接手）
 
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 ca-rrsp-tfsa 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+1. 依 `gh-throttle` 75 秒單線排程建立遠端 `peterkuo/ca-rrsp-tfsa`、推送 `main` 並啟用 GitHub Pages（來源 `main` `/`）。
+2. 線上驗收 `https://peterkuo.github.io/ca-rrsp-tfsa/`（`index.html`、`version.js`、`offline.html`）。
+3. 投遞 `webApps` 公開清單並標記 `data-region="CA"` 與 `Beta` 標籤（名稱來源已備妥於 `tools/directory-names.json`）。
+4. 日後 Beta 轉正式版前，須通過 5 角色黑盒假人驗貨（Persona QA）並依流程補齊或確認語系範圍後移除 `Beta` 標記。

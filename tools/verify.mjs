@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const { calcMarginalRate, optimizeAllocation } = createRequire(import.meta.url)('../tax.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,16 +20,15 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('CA official languages (en/fr), complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'fr']);
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]),lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
     for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
+  assert.equal(detectLanguage(['pl-PL','fr-CA']),'en');
+  assert.equal(detectLanguage(['en-CA']),'en');
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
@@ -82,9 +82,8 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.en.fixedVersion, /never updates itself/i);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -148,6 +147,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
       trash:{disabled:!busy}, undo:{disabled:true}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
+      activeElement: busy ? { tagName: 'INPUT' } : { tagName: 'BODY' },
       getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
@@ -155,7 +155,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009',
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -175,13 +175,56 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'ca-rrsp-tfsa');
+});
+
+test('Canadian tax brackets & RRSP/TFSA/FHSA optimizer math (2026)', () => {
+  // Ontario $85,000 (2026): 20.5% federal + 9.15% provincial = 29.65%
+  const onMid = calcMarginalRate(85000, 'ON', 2026);
+  assert.ok(Math.abs(onMid.combined - 0.2965) < 0.002, `expected ~0.2965, got ${onMid.combined}`);
+
+  // Ontario $155,000 triggers 56% surtax on 12.16% ON rate -> 26% + 12.16%*1.56 = 44.97%
+  const onHigh = calcMarginalRate(155000, 'ON', 2026);
+  assert.ok(onHigh.combined > 0.44 && onHigh.combined < 0.46, `expected ~0.4497, got ${onHigh.combined}`);
+
+  // Quebec $85,000 applies 16.5% federal abatement: 20.5% * 0.835 + 19% = 36.1175%
+  const qcMid = calcMarginalRate(85000, 'QC', 2026);
+  assert.ok(Math.abs(qcMid.combined - (0.205 * 0.835 + 0.19)) < 0.002, `expected ~0.3612, got ${qcMid.combined}`);
+
+  // BC 2026 lowest bracket is 5.60% + 14.0% federal = 19.60%
+  const bcLow = calcMarginalRate(35000, 'BC', 2026);
+  assert.ok(Math.abs(bcLow.combined - 0.196) < 0.002, `expected ~0.196, got ${bcLow.combined}`);
+
+  // Optimizer: First-time buyer at $95k ON -> $55k ON prioritizes FHSA ($8k) then RRSP ($4k)
+  const homePlan = optimizeAllocation({
+    province: 'ON', year: 2026, incomeNow: 95000, incomeRetire: 55000,
+    amount: 12000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 20000, tfsaRoom: 7000
+  });
+  assert.equal(homePlan.allocation.fhsa, 8000);
+  assert.equal(homePlan.allocation.rrsp, 4000);
+  assert.equal(homePlan.allocation.tfsa, 0);
+  assert.ok(homePlan.taxRefund > 3000);
+
+  // Early career $48k retiring at $60k (ON): FHSA first, then TFSA over RRSP
+  const earlyPlan = optimizeAllocation({
+    province: 'ON', year: 2026, incomeNow: 48000, incomeRetire: 60000,
+    amount: 12000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 10000, tfsaRoom: 7000
+  });
+  assert.equal(earlyPlan.allocation.fhsa, 8000);
+  assert.equal(earlyPlan.allocation.tfsa, 4000);
+  assert.equal(earlyPlan.allocation.rrsp, 0);
+
+  // Bracket-crossing split: $64k ON retiring at $55k ON (threshold at $58,523 fed)
+  const splitPlan = optimizeAllocation({
+    province: 'ON', year: 2026, incomeNow: 64000, incomeRetire: 55000,
+    amount: 10000, fhsaEligible: false, fhsaRoom: 0, rrspRoom: 20000, tfsaRoom: 10000
+  });
+  assert.equal(splitPlan.splitReason, 'bracket-split');
+  assert.ok(splitPlan.allocation.rrsp > 5000 && splitPlan.allocation.rrsp < 6000);
+  assert.ok(splitPlan.allocation.tfsa > 4000 && splitPlan.allocation.tfsa < 5000);
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

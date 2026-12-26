@@ -1,7 +1,7 @@
 {
-  "name": "ca-rrsp-tfsa",
-  "short_name": "ca-rrsp-tfsa",
-  "lang": "en",
+  "name": "Canada RRSP / TFSA / FHSA",
+  "short_name": "RRSP·TFSA·FHSA",
+  "lang": "en-CA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
