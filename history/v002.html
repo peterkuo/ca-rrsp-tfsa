@@ -1,0 +1,2264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Canada RRSP / TFSA / FHSA Optimizer">
+  <meta property="og:description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
+  <title>Canada RRSP / TFSA / FHSA Optimizer</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-soft: #efede4;
+  --ink: #2c382f;
+  --ink-soft: #546158;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4ebe6;
+  --fhsa-bar: #345747;
+  --rrsp-bar: #5b7565;
+  --tfsa-bar: #8c9f92;
+  --taxable-bar: #b8b3a6;
+  --line: #dcd9ce;
+  --warn-bg: #f6efe2;
+  --warn-line: #dec8a4;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 64rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.beta-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.byline {
+  color: var(--ink-soft);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.region-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active {
+  filter: brightness(0.92);
+}
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+#help {
+  background: var(--surface-soft);
+  font-weight: 700;
+  padding: 8px 14px;
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.chip {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+.chip-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 780px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 16px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-head h1, .card-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.row-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.field-year select {
+  min-width: 5.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field > span, .field-top label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rate-badge {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.rate-badge strong {
+  color: var(--accent);
+}
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.input-money {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-money .currency {
+  position: absolute;
+  left: 12px;
+  color: var(--ink-soft);
+  pointer-events: none;
+  font-weight: 600;
+}
+
+.input-money input {
+  padding-left: 24px;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.room-details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.room-details summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.room-grid {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.room-grid .row-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+
+.priority-banner {
+  background: var(--accent-soft);
+  border: 1px solid #cddad1;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.priority-chain {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.reason-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 460px) {
+  .metrics-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: grid;
+  gap: 3px;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.metric-val {
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.allocation-list {
+  display: grid;
+  gap: 10px;
+}
+
+.alloc-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.alloc-row.is-zero {
+  opacity: 0.68;
+}
+
+.alloc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.alloc-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.alloc-amount {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.alloc-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.alloc-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.18s ease;
+}
+
+.alloc-fill.fhsa { background: var(--fhsa-bar); }
+.alloc-fill.rrsp { background: var(--rrsp-bar); }
+.alloc-fill.tfsa { background: var(--tfsa-bar); }
+.alloc-fill.taxable { background: var(--taxable-bar); }
+
+.alloc-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.warnings-list {
+  margin: 0;
+  padding: 10px 12px 10px 26px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  display: grid;
+  gap: 4px;
+}
+
+.warnings-list[hidden] {
+  display: none;
+}
+
+.disclaimer-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  display: grid;
+  gap: 4px;
+}
+
+.disclaimer-box strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.disclaimer-box p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #262d294d;
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.25rem 0 0.75rem; font-size: 0.92rem; }
+
+.dialog-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0.9rem 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dialog-lang label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+#language {
+  width: auto;
+  min-width: max(7.4rem, 112px);
+  max-width: 100%;
+  white-space: nowrap;
+  background: var(--surface);
+}
+
+.dialog-disclaimer {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  background: var(--surface-soft);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary {
+  color: var(--accent);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-soft);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+}
+
+#toast.has-action {
+  pointer-events: auto;
+}
+
+.toast-undo {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.toast-undo[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle" dir="ltr">RRSP · TFSA · FHSA</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag" data-text="betaTag">Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <span class="region-pill" id="regionBadge" data-text="regionBadge" dir="ltr">CA · 2026</span>
+        <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="preset-bar" role="group" aria-label="Quick scenarios">
+      <button id="presetHome" type="button" class="chip" data-text="presetHome">First-time buyer ($95k)</button>
+      <button id="presetEarly" type="button" class="chip" data-text="presetEarly">Early career ($48k)</button>
+      <button id="presetPeak" type="button" class="chip" data-text="presetPeak">Peak earner ($185k)</button>
+      <button id="resetBtn" type="button" class="chip chip-ghost" data-text="reset">Reset</button>
+    </div>
+
+    <div class="workspace">
+      <section class="card inputs-card" aria-labelledby="inputsHeading">
+        <div class="card-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Your Canada Tax Profile</h1>
+        </div>
+
+        <div class="row-two">
+          <label class="field">
+            <span data-text="provinceLabel">Province / Territory</span>
+            <select id="province"></select>
+          </label>
+          <label class="field field-year">
+            <span data-text="taxYearLabel">Tax year</span>
+            <select id="taxYear">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="incomeNow" data-text="incomeNowLabel">Current taxable income</label>
+            <span class="rate-badge"><span data-text="mtrNowShort">Marginal rate now</span>: <strong id="mtrNowVal" class="num" dir="ltr">29.65%</strong></span>
+          </div>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="incomeNow" type="number" min="0" max="2000000" step="1000" inputmode="numeric" value="85000">
+          </div>
+          <input id="incomeNowRange" type="range" min="0" max="300000" step="1000" value="85000" aria-label="Current taxable income slider">
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="incomeRetire" data-text="incomeRetireLabel">Expected retirement income</label>
+            <span class="rate-badge"><span data-text="mtrRetireShort">Retirement rate</span>: <strong id="mtrRetireVal" class="num" dir="ltr">19.05%</strong></span>
+          </div>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="incomeRetire" type="number" min="0" max="1000000" step="1000" inputmode="numeric" value="50000">
+          </div>
+          <input id="incomeRetireRange" type="range" min="0" max="200000" step="1000" value="50000" aria-label="Expected retirement income slider">
+        </div>
+
+        <div class="field">
+          <label for="contribution" data-text="contributionLabel">Amount to invest now</label>
+          <div class="input-money">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="contribution" type="number" min="0" max="1000000" step="500" inputmode="numeric" value="12000">
+          </div>
+        </div>
+
+        <label class="toggle-row" for="fhsaEligible">
+          <input id="fhsaEligible" type="checkbox" checked>
+          <span data-text="fhsaEligibleLabel">First-time home buyer (FHSA eligible)</span>
+        </label>
+
+        <details id="roomDetails" class="room-details">
+          <summary data-text="roomDetailsTitle">Account room &amp; growth assumptions</summary>
+          <div class="room-grid">
+            <label class="field">
+              <span data-text="fhsaRoomLabel">Available FHSA room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="fhsaRoom" type="number" min="0" max="16000" step="500" inputmode="numeric" value="8000">
+              </div>
+            </label>
+            <label class="field">
+              <span data-text="rrspRoomLabel">Available RRSP room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="rrspRoom" type="number" min="0" max="500000" step="500" inputmode="numeric" value="18000">
+              </div>
+            </label>
+            <label class="field">
+              <span data-text="tfsaRoomLabel">Available TFSA room</span>
+              <div class="input-money">
+                <span class="currency" aria-hidden="true">$</span>
+                <input id="tfsaRoom" type="number" min="0" max="200000" step="500" inputmode="numeric" value="7000">
+              </div>
+            </label>
+            <div class="row-two">
+              <label class="field">
+                <span data-text="yearsLabel">Years to retirement</span>
+                <input id="years" type="number" min="1" max="60" step="1" inputmode="numeric" value="20">
+              </label>
+              <label class="field">
+                <span data-text="returnLabel">Expected annual return (%)</span>
+                <input id="returnRate" type="number" min="0" max="20" step="0.5" inputmode="decimal" value="6">
+              </label>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card results-card" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="card-head result-head">
+          <h2 id="resultHeading" data-text="resultHeading">Recommended Contribution Order</h2>
+          <button id="shareBtn" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-text="sharePlan">Share plan</span>
+          </button>
+        </div>
+
+        <div class="priority-banner">
+          <div id="priorityChain" class="priority-chain num" dir="ltr">1. FHSA → 2. RRSP → 3. TFSA</div>
+          <p id="reasonText" class="reason-text"></p>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric">
+            <span class="metric-label" data-text="taxRefundLabel">Est. CRA tax refund</span>
+            <strong id="taxRefundVal" class="metric-val num" dir="ltr">$0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-text="rateSpreadLabel">Rate spread (now − retire)</span>
+            <strong id="spreadVal" class="metric-val num" dir="ltr">0.00%</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label"><span data-text="projectedLabel">Est. after-tax value</span> (<span id="yearsEcho" class="num">20</span> <span data-text="projectedYearsSuffix">yrs</span>)</span>
+            <strong id="projectedVal" class="metric-val num" dir="ltr">$0</strong>
+          </div>
+        </div>
+
+        <div id="allocationList" class="allocation-list"></div>
+
+        <ul id="warningsList" class="warnings-list" hidden></ul>
+
+        <aside class="disclaimer-box">
+          <strong data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</strong>
+          <p data-text="disclaimerBody"></p>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-lang">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <p data-text="guideIntro"></p>
+    <h3 data-text="guideHowTitle">How the optimizer works</h3>
+    <p data-text="guideHowBody"></p>
+
+    <h3 data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</h3>
+    <p class="dialog-disclaimer" data-text="disclaimerBody"></p>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ca-rrsp-tfsa&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Hard region-locked Beta app for Canada (data-region="CA"):
+// UI supports Canadian English (en) and Canadian French (fr).
+const messages = {
+  "en": {
+    "name": "English (Canada)",
+    "appTitle": "RRSP · TFSA · FHSA",
+    "regionBadge": "CA · 2026",
+    "betaTag": "Beta",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "sharePlan": "Share plan",
+    "shareCopied": "Plan summary & link copied",
+    "presetHome": "First-time buyer ($95k)",
+    "presetEarly": "Early career ($48k)",
+    "presetPeak": "Peak earner ($185k)",
+    "reset": "Reset",
+    "resetDone": "Inputs reset",
+    "undo": "Undo",
+    "inputsHeading": "Your Canada Tax Profile",
+    "provinceLabel": "Province / Territory",
+    "taxYearLabel": "Tax year",
+    "incomeNowLabel": "Current taxable income",
+    "incomeRetireLabel": "Expected retirement income",
+    "contributionLabel": "Amount to invest now",
+    "fhsaEligibleLabel": "First-time home buyer (FHSA eligible)",
+    "mtrNowShort": "Marginal rate now",
+    "mtrRetireShort": "Retirement rate",
+    "roomDetailsTitle": "Account room & growth assumptions",
+    "fhsaRoomLabel": "Available FHSA room ($8k/yr, $16k max w/ carry-forward)",
+    "rrspRoomLabel": "Available RRSP room (2026 cap $33,810 + carry-forward)",
+    "tfsaRoomLabel": "Available TFSA room (2026 cap $7,000 + carry-forward)",
+    "yearsLabel": "Years to retirement",
+    "returnLabel": "Expected annual return (%)",
+    "resultHeading": "Recommended Contribution Order",
+    "taxRefundLabel": "Est. CRA tax refund",
+    "rateSpreadLabel": "Rate spread (now − retire)",
+    "projectedLabel": "Est. after-tax value",
+    "projectedYearsSuffix": "yrs",
+    "acctFhsa": "FHSA",
+    "acctFhsaHint": "Tax deduction now + tax-free first home withdrawal (or rolls to RRSP).",
+    "acctRrsp": "RRSP",
+    "acctRrspHint": "Tax deduction at current marginal rate; withdrawals taxed in retirement.",
+    "acctTfsa": "TFSA",
+    "acctTfsaHint": "No upfront deduction; 100% tax-free growth, withdrawals & benefit-safe.",
+    "acctTaxable": "Non-Registered",
+    "acctTaxableHint": "Overflow above your available FHSA, RRSP, and TFSA room.",
+    "reasonRrsp": "Your current marginal tax rate ({now}) exceeds your expected retirement rate ({retire}). After FHSA, prioritize RRSP for tax-rate arbitrage.",
+    "reasonTfsa": "Your expected retirement rate ({retire}) is higher than your current rate ({now}). After FHSA, prioritize TFSA to lock in today’s lower tax rate.",
+    "reasonTie": "Your current and retirement marginal rates are nearly identical ({now}). TFSA wins on flexibility and OAS/GIS benefit preservation.",
+    "reasonSplit": "Your contribution crosses a tax bracket boundary. Put the top slice in RRSP while your rate exceeds {retire}, then shift the rest to TFSA.",
+    "reasonNoFhsaNote": "FHSA is omitted (not marked as a first-time home buyer).",
+    "warnLowIncome": "Current income is near or below the Basic Personal Amount — TFSA is preferred now, or you can defer claiming an FHSA/RRSP deduction to a higher-income year.",
+    "warnGisZone": "Retirement income under ~$22.5k may qualify for GIS; RRSP withdrawals reduce GIS dollar-for-dollar, strengthening the case for TFSA.",
+    "warnOasZone": "Retirement income above ~$93.5k enters the OAS recovery tax (clawback) zone; TFSA withdrawals do not trigger OAS clawback.",
+    "warnCap": "Your contribution exceeds your entered registered room — excess is routed to a Non-Registered account.",
+    "disclaimerTitle": "Offline estimation disclaimer & sources",
+    "disclaimerBody": "For offline educational reference only — not formal tax, legal, or financial advice. Calculations run 100% locally using 2026 & 2025 CRA federal and provincial/territorial statutory brackets (including Ontario 20%/36% surtax and Quebec 16.5% federal abatement) and CRA FHSA ($8,000/yr), TFSA ($7,000), and RRSP ($33,810) limits. Does not model CPP/EI deductions, OAS/GIS clawbacks, or credits beyond the Basic Personal Amount.",
+    "guideIntro": "Compare your Canadian marginal tax rate today against expected retirement tax rates to prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.",
+    "guideHowTitle": "How the optimizer works",
+    "guideHowBody": "1. FHSA comes first for eligible first-time home buyers because it combines an upfront tax deduction with tax-free withdrawal (or tax-free rollover to RRSP). 2. Next, your current marginal tax rate is compared bracket-by-bracket against retirement: dollars taxed higher today go to RRSP, while lower-bracket dollars go to TFSA.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "fr": {
+    "name": "Français (Canada)",
+    "appTitle": "REER · CELI · CELIAPP",
+    "regionBadge": "CA · 2026",
+    "betaTag": "Beta",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide et paramètres",
+    "close": "Fermer",
+    "sharePlan": "Partager le plan",
+    "shareCopied": "Résumé et lien copiés",
+    "presetHome": "Premier achat (95 k$)",
+    "presetEarly": "Début de carrière (48 k$)",
+    "presetPeak": "Revenu élevé (185 k$)",
+    "reset": "Réinitialiser",
+    "resetDone": "Valeurs réinitialisées",
+    "undo": "Annuler",
+    "inputsHeading": "Votre profil fiscal canadien",
+    "provinceLabel": "Province / Territoire",
+    "taxYearLabel": "Année d’imposition",
+    "incomeNowLabel": "Revenu imposable actuel",
+    "incomeRetireLabel": "Revenu prévu à la retraite",
+    "contributionLabel": "Montant à investir",
+    "fhsaEligibleLabel": "Acheteur d’une première habitation (CELIAPP)",
+    "mtrNowShort": "Taux marginal actuel",
+    "mtrRetireShort": "Taux à la retraite",
+    "roomDetailsTitle": "Droits de cotisation et croissance",
+    "fhsaRoomLabel": "Droits CELIAPP (8 000 $/an, max 16 000 $ avec report)",
+    "rrspRoomLabel": "Droits REER (plafond 2026 : 33 810 $ + report)",
+    "tfsaRoomLabel": "Droits CELI (plafond 2026 : 7 000 $ + report)",
+    "yearsLabel": "Années avant la retraite",
+    "returnLabel": "Rendement annuel prévu (%)",
+    "resultHeading": "Ordre de cotisation recommandé",
+    "taxRefundLabel": "Remboursement d’impôt est.",
+    "rateSpreadLabel": "Écart de taux (actuel − retraite)",
+    "projectedLabel": "Valeur nette est.",
+    "projectedYearsSuffix": "ans",
+    "acctFhsa": "CELIAPP",
+    "acctFhsaHint": "Déduction immédiate + retrait libre d’impôt pour une 1re habitation (ou transfert au REER).",
+    "acctRrsp": "REER",
+    "acctRrspHint": "Déduction au taux marginal actuel; retraits imposables à la retraite.",
+    "acctTfsa": "CELI",
+    "acctTfsaHint": "Aucune déduction initiale; croissance et retraits 100 % libres d’impôt.",
+    "acctTaxable": "Compte non enregistré",
+    "acctTaxableHint": "Excédent au-delà de vos droits CELIAPP, REER et CELI.",
+    "reasonRrsp": "Votre taux marginal actuel ({now}) dépasse votre taux prévu à la retraite ({retire}). Après le CELIAPP, privilégiez le REER.",
+    "reasonTfsa": "Votre taux à la retraite ({retire}) est plus élevé que votre taux actuel ({now}). Après le CELIAPP, privilégiez le CELI.",
+    "reasonTie": "Vos taux marginaux actuel et à la retraite sont presque identiques ({now}). Le CELI offre plus de souplesse et protège le SRG/SV.",
+    "reasonSplit": "Votre cotisation franchit un palier d’imposition. Allouez la tranche supérieure au REER tant que votre taux dépasse {retire}, puis le reste au CELI.",
+    "reasonNoFhsaNote": "Le CELIAPP est exclu (option premier acheteur désactivée).",
+    "warnLowIncome": "Revenu actuel près ou sous le montant personnel de base — le CELI est préférable, ou reportez la déduction CELIAPP/REER à une année plus élevée.",
+    "warnGisZone": "Un revenu de retraite sous ~22 500 $ peut donner droit au SRG; les retraits REER réduisent le SRG, ce qui favorise le CELI.",
+    "warnOasZone": "Un revenu de retraite au-dessus de ~93 500 $ entre dans la zone de récupération de la SV; le CELI évite cette récupération.",
+    "warnCap": "Votre cotisation dépasse vos droits enregistrés — l’excédent va dans un compte non enregistré.",
+    "disclaimerTitle": "Avis hors ligne et sources fiscales",
+    "disclaimerBody": "À titre estimatif hors ligne uniquement — ne constitue pas un avis fiscal, juridique ou financier officiel. Calcul 100 % local selon les paliers fédéraux et provinciaux 2026 et 2025 de l’ARC (incluant la surtaxe de l’Ontario et l’abattement du Québec de 16,5 %) et les plafonds CELIAPP (8 000 $/an), CELI (7 000 $) et REER (33 810 $). N’inclut pas le RPC/RRQ, l’AE ni la récupération de la SV/SRG.",
+    "guideIntro": "Comparez votre taux marginal d’imposition canadien actuel à celui prévu à la retraite pour prioriser le CELIAPP (8 000 $/an), le REER et le CELI entièrement hors ligne.",
+    "guideHowTitle": "Fonctionnement de l’optimiseur",
+    "guideHowBody": "1. Le CELIAPP passe en premier pour les premiers acheteurs admissibles : il combine déduction fiscale et retrait non imposable (ou transfert au REER). 2. Ensuite, chaque tranche de cotisation compare le taux marginal actuel au taux à la retraite palier par palier : REER si le taux actuel est plus élevé, sinon CELI.",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Canadian Federal & Provincial/Territorial Personal Income Tax Brackets (2025 & 2026)
+// Sources: Canada Revenue Agency (CRA), provincial budget releases, and TaxTips.ca 2025/2026 schedules.
+// Note: Does not model CPP/EI deductions, OAS/GIS clawbacks, or credits beyond the Basic Personal Amount (BPA).
+
+const TAX_DATA = {
+  2026: {
+    limits: {
+      fhsaAnnual: 8000,
+      fhsaMaxWithCarry: 16000,
+      fhsaLifetime: 40000,
+      rrspDollarCap: 33810,
+      tfsaAnnual: 7000
+    },
+    federal: {
+      bpaMax: 16452,
+      bpaMin: 14829,
+      phaseOutStart: 181440,
+      phaseOutEnd: 258482,
+      creditRate: 0.14,
+      brackets: [
+        [0, 0.14],
+        [58523, 0.205],
+        [117045, 0.26],
+        [181440, 0.29],
+        [258482, 0.33]
+      ]
+    },
+    provinces: {
+      AB: {
+        name: { en: 'Alberta', fr: 'Alberta' },
+        bpa: 22769,
+        brackets: [
+          [0, 0.08],
+          [61200, 0.10],
+          [154259, 0.12],
+          [185111, 0.13],
+          [246813, 0.14],
+          [370220, 0.15]
+        ]
+      },
+      BC: {
+        name: { en: 'British Columbia', fr: 'Colombie-Britannique' },
+        bpa: 13216,
+        brackets: [
+          [0, 0.056],
+          [50363, 0.077],
+          [100728, 0.105],
+          [115648, 0.1229],
+          [140430, 0.147],
+          [190405, 0.168],
+          [265545, 0.205]
+        ]
+      },
+      MB: {
+        name: { en: 'Manitoba', fr: 'Manitoba' },
+        bpa: 16000,
+        brackets: [
+          [0, 0.108],
+          [47564, 0.1275],
+          [101200, 0.174]
+        ]
+      },
+      NB: {
+        name: { en: 'New Brunswick', fr: 'Nouveau-Brunswick' },
+        bpa: 13664,
+        brackets: [
+          [0, 0.094],
+          [52333, 0.14],
+          [104667, 0.16],
+          [178071, 0.195]
+        ]
+      },
+      NL: {
+        name: { en: 'Newfoundland & Labrador', fr: 'Terre-Neuve-et-Labrador' },
+        bpa: 11281,
+        brackets: [
+          [0, 0.087],
+          [44062, 0.145],
+          [88125, 0.158],
+          [157330, 0.178],
+          [220262, 0.198],
+          [281387, 0.208],
+          [562775, 0.218]
+        ]
+      },
+      NS: {
+        name: { en: 'Nova Scotia', fr: 'Nouvelle-Écosse' },
+        bpa: 11932,
+        brackets: [
+          [0, 0.0879],
+          [30182, 0.1495],
+          [60364, 0.1667],
+          [94860, 0.175],
+          [153000, 0.21]
+        ]
+      },
+      NT: {
+        name: { en: 'Northwest Territories', fr: 'Territoires du Nord-Ouest' },
+        bpa: 18198,
+        brackets: [
+          [0, 0.059],
+          [53003, 0.086],
+          [106009, 0.122],
+          [172346, 0.1405]
+        ]
+      },
+      NU: {
+        name: { en: 'Nunavut', fr: 'Nunavut' },
+        bpa: 19659,
+        brackets: [
+          [0, 0.04],
+          [55674, 0.07],
+          [111348, 0.09],
+          [181027, 0.115]
+        ]
+      },
+      ON: {
+        name: { en: 'Ontario', fr: 'Ontario' },
+        bpa: 12989,
+        brackets: [
+          [0, 0.0505],
+          [53891, 0.0915],
+          [107785, 0.1116],
+          [150000, 0.1216],
+          [220000, 0.1316]
+        ],
+        surtax: [
+          [5818, 0.20],
+          [7446, 0.36]
+        ]
+      },
+      PE: {
+        name: { en: 'Prince Edward Island', fr: 'Île-du-Prince-Édouard' },
+        bpa: 15000,
+        brackets: [
+          [0, 0.095],
+          [33928, 0.1347],
+          [65820, 0.166],
+          [106890, 0.1762],
+          [142520, 0.19],
+          [200000, 0.20]
+        ]
+      },
+      QC: {
+        name: { en: 'Quebec', fr: 'Québec' },
+        bpa: 18952,
+        fedAbatement: 0.165,
+        brackets: [
+          [0, 0.14],
+          [54105, 0.19],
+          [108200, 0.24],
+          [131650, 0.2575]
+        ]
+      },
+      SK: {
+        name: { en: 'Saskatchewan', fr: 'Saskatchewan' },
+        bpa: 20381,
+        brackets: [
+          [0, 0.105],
+          [54532, 0.125],
+          [155805, 0.145]
+        ]
+      },
+      YT: {
+        name: { en: 'Yukon', fr: 'Yukon' },
+        bpa: 16452,
+        brackets: [
+          [0, 0.064],
+          [58523, 0.09],
+          [117045, 0.109],
+          [181440, 0.1284],
+          [500000, 0.15]
+        ]
+      }
+    }
+  },
+  2025: {
+    limits: {
+      fhsaAnnual: 8000,
+      fhsaMaxWithCarry: 16000,
+      fhsaLifetime: 40000,
+      rrspDollarCap: 32490,
+      tfsaAnnual: 7000
+    },
+    federal: {
+      bpaMax: 16129,
+      bpaMin: 14538,
+      phaseOutStart: 177882,
+      phaseOutEnd: 253414,
+      creditRate: 0.145,
+      brackets: [
+        [0, 0.145],
+        [57375, 0.205],
+        [114750, 0.26],
+        [177882, 0.29],
+        [253414, 0.33]
+      ]
+    },
+    provinces: {
+      AB: {
+        name: { en: 'Alberta', fr: 'Alberta' },
+        bpa: 22323,
+        brackets: [
+          [0, 0.08],
+          [60000, 0.10],
+          [151234, 0.12],
+          [181481, 0.13],
+          [241974, 0.14],
+          [362961, 0.15]
+        ]
+      },
+      BC: {
+        name: { en: 'British Columbia', fr: 'Colombie-Britannique' },
+        bpa: 12932,
+        brackets: [
+          [0, 0.0506],
+          [49279, 0.077],
+          [98560, 0.105],
+          [113158, 0.1229],
+          [137407, 0.147],
+          [186306, 0.168],
+          [259829, 0.205]
+        ]
+      },
+      MB: {
+        name: { en: 'Manitoba', fr: 'Manitoba' },
+        bpa: 15780,
+        brackets: [
+          [0, 0.108],
+          [47000, 0.1275],
+          [100000, 0.174]
+        ]
+      },
+      NB: {
+        name: { en: 'New Brunswick', fr: 'Nouveau-Brunswick' },
+        bpa: 13396,
+        brackets: [
+          [0, 0.094],
+          [51345, 0.14],
+          [102690, 0.16],
+          [174706, 0.195]
+        ]
+      },
+      NL: {
+        name: { en: 'Newfoundland & Labrador', fr: 'Terre-Neuve-et-Labrador' },
+        bpa: 11067,
+        brackets: [
+          [0, 0.087],
+          [43198, 0.145],
+          [86395, 0.158],
+          [154244, 0.178],
+          [215943, 0.198],
+          [275870, 0.208],
+          [551740, 0.218]
+        ]
+      },
+      NS: {
+        name: { en: 'Nova Scotia', fr: 'Nouvelle-Écosse' },
+        bpa: 11744,
+        brackets: [
+          [0, 0.0879],
+          [29590, 0.1495],
+          [59180, 0.1667],
+          [93000, 0.175],
+          [150000, 0.21]
+        ]
+      },
+      NT: {
+        name: { en: 'Northwest Territories', fr: 'Territoires du Nord-Ouest' },
+        bpa: 17842,
+        brackets: [
+          [0, 0.059],
+          [50539, 0.086],
+          [101081, 0.122],
+          [164425, 0.1405]
+        ]
+      },
+      NU: {
+        name: { en: 'Nunavut', fr: 'Nunavut' },
+        bpa: 19274,
+        brackets: [
+          [0, 0.04],
+          [54582, 0.07],
+          [109165, 0.09],
+          [177477, 0.115]
+        ]
+      },
+      ON: {
+        name: { en: 'Ontario', fr: 'Ontario' },
+        bpa: 12747,
+        brackets: [
+          [0, 0.0505],
+          [52886, 0.0915],
+          [105775, 0.1116],
+          [150000, 0.1216],
+          [220000, 0.1316]
+        ],
+        surtax: [
+          [5710, 0.20],
+          [7307, 0.36]
+        ]
+      },
+      PE: {
+        name: { en: 'Prince Edward Island', fr: 'Île-du-Prince-Édouard' },
+        bpa: 14650,
+        brackets: [
+          [0, 0.095],
+          [33328, 0.1347],
+          [64656, 0.166],
+          [105000, 0.1762],
+          [140000, 0.19]
+        ]
+      },
+      QC: {
+        name: { en: 'Quebec', fr: 'Québec' },
+        bpa: 18571,
+        fedAbatement: 0.165,
+        brackets: [
+          [0, 0.14],
+          [53255, 0.19],
+          [106495, 0.24],
+          [129590, 0.2575]
+        ]
+      },
+      SK: {
+        name: { en: 'Saskatchewan', fr: 'Saskatchewan' },
+        bpa: 19491,
+        brackets: [
+          [0, 0.105],
+          [53463, 0.125],
+          [152750, 0.145]
+        ]
+      },
+      YT: {
+        name: { en: 'Yukon', fr: 'Yukon' },
+        bpa: 16129,
+        brackets: [
+          [0, 0.064],
+          [57375, 0.09],
+          [114750, 0.109],
+          [177882, 0.1284],
+          [500000, 0.15]
+        ]
+      }
+    }
+  }
+};
+
+function clampNonNeg(n) {
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function calcProgressiveTax(income, brackets) {
+  const taxable = clampNonNeg(income);
+  let tax = 0;
+  for (let i = 0; i < brackets.length; i++) {
+    const [low, rate] = brackets[i];
+    const high = i + 1 < brackets.length ? brackets[i + 1][0] : Infinity;
+    if (taxable <= low) break;
+    tax += (Math.min(taxable, high) - low) * rate;
+  }
+  return tax;
+}
+
+function calcFederalBpa(income, fed) {
+  if (income <= fed.phaseOutStart) return fed.bpaMax;
+  if (income >= fed.phaseOutEnd) return fed.bpaMin;
+  const ratio = (income - fed.phaseOutStart) / (fed.phaseOutEnd - fed.phaseOutStart);
+  return fed.bpaMax - ratio * (fed.bpaMax - fed.bpaMin);
+}
+
+function calcTaxBreakdown(income, provinceCode, year = 2026) {
+  const yData = TAX_DATA[year] || TAX_DATA[2026];
+  const prov = yData.provinces[provinceCode] || yData.provinces.ON;
+  const fed = yData.federal;
+  const taxable = clampNonNeg(income);
+
+  const grossFed = calcProgressiveTax(taxable, fed.brackets);
+  const fedBpa = calcFederalBpa(taxable, fed);
+  const basicFed = Math.max(0, grossFed - fedBpa * fed.creditRate);
+  const fedTax = prov.fedAbatement ? basicFed * (1 - prov.fedAbatement) : basicFed;
+
+  const grossProv = calcProgressiveTax(taxable, prov.brackets);
+  const basicProv = Math.max(0, grossProv - prov.bpa * prov.brackets[0][1]);
+  let surtax = 0;
+  if (prov.surtax) {
+    for (const [threshold, rate] of prov.surtax) {
+      if (basicProv > threshold) surtax += (basicProv - threshold) * rate;
+    }
+  }
+  const provTax = basicProv + surtax;
+
+  return {
+    federal: fedTax,
+    provincial: provTax,
+    surtax,
+    total: fedTax + provTax
+  };
+}
+
+// Compute effective marginal rate on the next dollar (or small $10 delta) at `income`.
+function calcMarginalRate(income, provinceCode, year = 2026) {
+  const yData = TAX_DATA[year] || TAX_DATA[2026];
+  const prov = yData.provinces[provinceCode] || yData.provinces.ON;
+  const fed = yData.federal;
+  const base = clampNonNeg(income);
+  const step = 10;
+  const t0 = calcTaxBreakdown(base, provinceCode, year);
+  const t1 = calcTaxBreakdown(base + step, provinceCode, year);
+
+  const fedMtr = Math.max(0, (t1.federal - t0.federal) / step);
+  const provMtr = Math.max(0, (t1.provincial - t0.provincial) / step);
+  const combined = Math.max(0, (t1.total - t0.total) / step);
+
+  // Also report statutory top-bracket components for transparency
+  let fedStat = fed.brackets[0][1];
+  for (const [thr, r] of fed.brackets) if (base >= thr) fedStat = r;
+  if (prov.fedAbatement) fedStat *= (1 - prov.fedAbatement);
+
+  let provStat = prov.brackets[0][1];
+  for (const [thr, r] of prov.brackets) if (base >= thr) provStat = r;
+
+  return {
+    combined,
+    federal: fedMtr,
+    provincial: provMtr,
+    fedStatutory: fedStat,
+    provStatutory: provStat
+  };
+}
+
+// Marginal tax rate when deducting $1 downwards from `income`.
+function calcDeductionMarginalRate(income, provinceCode, year = 2026) {
+  const base = clampNonNeg(income);
+  if (base <= 0) return 0;
+  const step = Math.min(10, base);
+  const t0 = calcTaxBreakdown(base, provinceCode, year).total;
+  const t1 = calcTaxBreakdown(base - step, provinceCode, year).total;
+  return Math.max(0, (t0 - t1) / step);
+}
+
+// Find the next downward kink (federal, provincial, or Ontario surtax threshold) below `income`.
+function nextDownwardStep(income, provinceCode, year = 2026) {
+  const yData = TAX_DATA[year] || TAX_DATA[2026];
+  const prov = yData.provinces[provinceCode] || yData.provinces.ON;
+  const fed = yData.federal;
+  const candidates = [0, fed.bpaMax, fed.bpaMin, fed.phaseOutStart, fed.phaseOutEnd, prov.bpa];
+  for (const [thr] of fed.brackets) candidates.push(thr);
+  for (const [thr] of prov.brackets) candidates.push(thr);
+
+  // Approximate taxable income corresponding to Ontario surtax basic tax thresholds using binary search
+  if (prov.surtax) {
+    for (const [surtaxThr] of prov.surtax) {
+      let lo = 0;
+      let hi = 300000;
+      for (let iter = 0; iter < 30; iter++) {
+        const mid = (lo + hi) / 2;
+        const gross = calcProgressiveTax(mid, prov.brackets);
+        const basic = Math.max(0, gross - prov.bpa * prov.brackets[0][1]);
+        if (basic < surtaxThr) lo = mid;
+        else hi = mid;
+      }
+      candidates.push(Math.round((lo + hi) / 2));
+    }
+  }
+
+  let best = 0;
+  for (const c of candidates) {
+    if (c < income - 0.5 && c > best) best = c;
+  }
+  return Math.max(1, income - best);
+}
+
+function optimizeAllocation(input) {
+  const year = TAX_DATA[input.year] ? input.year : 2026;
+  const yData = TAX_DATA[year];
+  const province = yData.provinces[input.province] ? input.province : 'ON';
+  const incomeNow = clampNonNeg(Number(input.incomeNow));
+  const incomeRetire = clampNonNeg(Number(input.incomeRetire));
+  const amount = clampNonNeg(Number(input.amount));
+  const fhsaEligible = Boolean(input.fhsaEligible);
+  const fhsaRoom = fhsaEligible ? clampNonNeg(Number(input.fhsaRoom)) : 0;
+  const rrspRoom = clampNonNeg(Number(input.rrspRoom));
+  const tfsaRoom = clampNonNeg(Number(input.tfsaRoom));
+  const years = Math.min(60, Math.max(1, Math.round(Number(input.years) || 20)));
+  const annualReturn = Math.min(20, Math.max(0, Number(input.annualReturn) || 0)) / 100;
+
+  const mtrNow = calcMarginalRate(incomeNow, province, year);
+  const mtrRetire = calcMarginalRate(incomeRetire, province, year);
+  const spread = mtrNow.combined - mtrRetire.combined;
+
+  let remaining = amount;
+  let curIncome = incomeNow;
+  let fhsaLeft = fhsaRoom;
+  let rrspLeft = rrspRoom;
+  let tfsaLeft = tfsaRoom;
+
+  let toFhsa = 0;
+  let toRrsp = 0;
+  let toTfsa = 0;
+  let toTaxable = 0;
+  let splitReason = 'tfsa-first';
+
+  // 1. FHSA priority for eligible first-time home buyers
+  if (fhsaEligible && fhsaLeft > 0 && remaining > 0) {
+    toFhsa = Math.min(remaining, fhsaLeft);
+    remaining -= toFhsa;
+    fhsaLeft -= toFhsa;
+    curIncome = Math.max(0, curIncome - toFhsa);
+  }
+
+  // 2. Bracket-aware RRSP vs TFSA allocation for remaining dollars
+  const retireRate = mtrRetire.combined;
+  let rrspPreferredDollars = 0;
+  let tfsaPreferredDollars = 0;
+
+  let guard = 0;
+  while (remaining > 0.01 && guard++ < 40) {
+    const downRate = curIncome > 0 ? calcDeductionMarginalRate(curIncome, province, year) : 0;
+    const rrspWins = downRate > retireRate + 0.0025;
+
+    if (rrspWins && rrspLeft > 0.01) {
+      const step = nextDownwardStep(curIncome, province, year);
+      const slice = Math.min(remaining, rrspLeft, step);
+      toRrsp += slice;
+      rrspPreferredDollars += slice;
+      remaining -= slice;
+      rrspLeft -= slice;
+      curIncome = Math.max(0, curIncome - slice);
+      continue;
+    }
+
+    if (tfsaLeft > 0.01) {
+      // If TFSA wins now, fill TFSA; if RRSP won on rate but RRSP room ran out, fill TFSA next
+      const slice = Math.min(remaining, tfsaLeft);
+      toTfsa += slice;
+      if (!rrspWins) tfsaPreferredDollars += slice;
+      remaining -= slice;
+      tfsaLeft -= slice;
+      continue;
+    }
+
+    if (rrspLeft > 0.01) {
+      // TFSA room exhausted, overflow into RRSP
+      const slice = Math.min(remaining, rrspLeft);
+      toRrsp += slice;
+      remaining -= slice;
+      rrspLeft -= slice;
+      curIncome = Math.max(0, curIncome - slice);
+      continue;
+    }
+
+    toTaxable += remaining;
+    remaining = 0;
+  }
+
+  // Determine clear strategic label
+  if (rrspPreferredDollars > 0 && tfsaPreferredDollars > 0) {
+    splitReason = 'bracket-split';
+  } else if (mtrNow.combined > mtrRetire.combined + 0.0025) {
+    splitReason = 'rrsp-first';
+  } else if (Math.abs(mtrNow.combined - mtrRetire.combined) <= 0.0025) {
+    splitReason = 'tie-tfsa';
+  } else {
+    splitReason = 'tfsa-first';
+  }
+
+  const totalDeductible = toFhsa + toRrsp;
+  const taxBefore = calcTaxBreakdown(incomeNow, province, year).total;
+  const taxAfter = calcTaxBreakdown(Math.max(0, incomeNow - totalDeductible), province, year).total;
+  const taxRefund = Math.max(0, taxBefore - taxAfter);
+
+  const priorityOrder = [];
+  if (fhsaEligible) priorityOrder.push('FHSA');
+  if (splitReason === 'rrsp-first' || splitReason === 'bracket-split') {
+    priorityOrder.push('RRSP', 'TFSA');
+  } else {
+    priorityOrder.push('TFSA', 'RRSP');
+  }
+
+  // Projected after-tax wealth at retirement for the contributed amount + reinvested refund
+  const growth = Math.pow(1 + annualReturn, years);
+  const fhsaFuture = toFhsa * growth;
+  const rrspFutureAfterTax = toRrsp * growth * (1 - retireRate);
+  const tfsaFuture = toTfsa * growth;
+  // Assume tax refund is reinvested in TFSA (or taxed modestly if non-reg)
+  const refundFuture = taxRefund * growth * (tfsaLeft > 0 ? 1 : (1 - retireRate * 0.5));
+  const taxableFuture = toTaxable * Math.pow(1 + annualReturn * (1 - mtrNow.combined * 0.5), years);
+  const projectedAfterTax = fhsaFuture + rrspFutureAfterTax + tfsaFuture + refundFuture + taxableFuture;
+
+  // Low-income / deduction deferral & OAS/GIS guidance flags
+  const lowIncomeNow = incomeNow > 0 && mtrNow.combined < 0.05;
+  const gisZoneRetire = incomeRetire > 0 && incomeRetire < 22500;
+  const oasClawbackZone = incomeRetire > 93454;
+
+  return {
+    year,
+    province,
+    limits: yData.limits,
+    incomeNow,
+    incomeRetire,
+    amount,
+    mtrNow,
+    mtrRetire,
+    spread,
+    allocation: {
+      fhsa: Math.round(toFhsa),
+      rrsp: Math.round(toRrsp),
+      tfsa: Math.round(toTfsa),
+      taxable: Math.round(toTaxable)
+    },
+    priorityOrder,
+    splitReason,
+    taxRefund: Math.round(taxRefund),
+    effectiveRefundRate: totalDeductible > 0 ? taxRefund / totalDeductible : 0,
+    projectedAfterTax: Math.round(projectedAfterTax),
+    years,
+    annualReturnPct: annualReturn * 100,
+    flags: {
+      lowIncomeNow,
+      gisZoneRetire,
+      oasClawbackZone,
+      usedBracketSplit: splitReason === 'bracket-split',
+      hitRegisteredCap: toTaxable > 0
+    }
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_DATA,
+    calcTaxBreakdown,
+    calcMarginalRate,
+    calcDeductionMarginalRate,
+    optimizeAllocation
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'ca-rrsp-tfsa.language';
+const stateStorageKey = 'ca-rrsp-tfsa.state.v1';
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  province: 'ON',
+  year: 2026,
+  incomeNow: 85000,
+  incomeRetire: 50000,
+  amount: 12000,
+  fhsaEligible: true,
+  fhsaRoom: 8000,
+  rrspRoom: 18000,
+  tfsaRoom: 7000,
+  years: 20,
+  annualReturn: 6
+});
+
+const PRESETS = {
+  home: { province: 'ON', year: 2026, incomeNow: 95000, incomeRetire: 55000, amount: 15000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 20000, tfsaRoom: 7000, years: 20, annualReturn: 6 },
+  early: { province: 'BC', year: 2026, incomeNow: 48000, incomeRetire: 55000, amount: 7000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 8640, tfsaRoom: 7000, years: 30, annualReturn: 6.5 },
+  peak: { province: 'AB', year: 2026, incomeNow: 185000, incomeRetire: 75000, amount: 30000, fhsaEligible: false, fhsaRoom: 0, rrspRoom: 33810, tfsaRoom: 7000, years: 15, annualReturn: 6 }
+};
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastMsg = el('toastMsg');
+const undoBtn = el('undoBtn');
+
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  if (undoBtn) undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, onUndo = null) {
+  if (!toast || !toastMsg) return;
+  clearTimeout(toastTimer);
+  toastMsg.textContent = String(message ?? '');
+  if (undoBtn) {
+    undoBtn.hidden = !onUndo;
+    toast.classList.toggle('has-action', Boolean(onUndo));
+    undoBtn.onclick = onUndo ? () => {
+      const fn = onUndo;
+      hideToast();
+      fn();
+    } : null;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:ca-rrsp-tfsa:v002:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function sanitizeState(raw) {
+  const num = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+  const yr = Number(raw?.year);
+  const year = TAX_DATA[yr] ? yr : DEFAULT_STATE.year;
+  const province = TAX_DATA[year].provinces[raw?.province] ? raw.province : DEFAULT_STATE.province;
+  return {
+    schemaVersion: 1,
+    province,
+    year,
+    incomeNow: num(raw?.incomeNow, 0, 2000000, DEFAULT_STATE.incomeNow),
+    incomeRetire: num(raw?.incomeRetire, 0, 1000000, DEFAULT_STATE.incomeRetire),
+    amount: num(raw?.amount, 0, 1000000, DEFAULT_STATE.amount),
+    fhsaEligible: raw?.fhsaEligible === undefined ? DEFAULT_STATE.fhsaEligible : Boolean(raw.fhsaEligible),
+    fhsaRoom: num(raw?.fhsaRoom, 0, 16000, DEFAULT_STATE.fhsaRoom),
+    rrspRoom: num(raw?.rrspRoom, 0, 500000, DEFAULT_STATE.rrspRoom),
+    tfsaRoom: num(raw?.tfsaRoom, 0, 200000, DEFAULT_STATE.tfsaRoom),
+    years: Math.round(num(raw?.years, 1, 60, DEFAULT_STATE.years)),
+    annualReturn: num(raw?.annualReturn, 0, 20, DEFAULT_STATE.annualReturn)
+  };
+}
+
+function parseHashState() {
+  if (!location.hash || location.hash.length < 2) return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('p') && !params.has('in') && !params.has('amt')) return null;
+  return sanitizeState({
+    province: params.get('p'),
+    year: params.get('y'),
+    incomeNow: params.get('in'),
+    incomeRetire: params.get('ret'),
+    amount: params.get('amt'),
+    fhsaEligible: params.get('fhsa') !== '0',
+    fhsaRoom: params.get('fr') ?? DEFAULT_STATE.fhsaRoom,
+    rrspRoom: params.get('rr') ?? DEFAULT_STATE.rrspRoom,
+    tfsaRoom: params.get('tr') ?? DEFAULT_STATE.tfsaRoom,
+    years: params.get('yr') ?? DEFAULT_STATE.years,
+    annualReturn: params.get('rt') ?? DEFAULT_STATE.annualReturn
+  });
+}
+
+function loadInitialState() {
+  const fromHash = parseHashState();
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem('archive:ca-rrsp-tfsa:v002:' + stateStorageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return sanitizeState(parsed);
+    }
+  } catch {}
+  return { ...DEFAULT_STATE };
+}
+
+let state = loadInitialState();
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:ca-rrsp-tfsa:v002:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function populateProvinceOptions(lang) {
+  const select = el('province');
+  const prev = state.province;
+  select.replaceChildren();
+  const provs = TAX_DATA[state.year].provinces;
+  const codes = Object.keys(provs).sort((a, b) => provs[a].name[lang].localeCompare(provs[b].name[lang], lang));
+  for (const code of codes) {
+    select.add(new Option(`${provs[code].name[lang]} (${code})`, code));
+  }
+  select.value = prev;
+}
+
+function formatMoney(n, lang) {
+  const rounded = Math.round(n);
+  if (lang === 'fr') return rounded.toLocaleString('fr-CA') + ' $';
+  return '$' + rounded.toLocaleString('en-CA');
+}
+
+function formatPct(r) {
+  return (r * 100).toFixed(2) + '%';
+}
+
+function syncInputsFromState() {
+  el('province').value = state.province;
+  el('taxYear').value = String(state.year);
+  el('incomeNow').value = String(state.incomeNow);
+  el('incomeNowRange').value = String(Math.min(300000, state.incomeNow));
+  el('incomeRetire').value = String(state.incomeRetire);
+  el('incomeRetireRange').value = String(Math.min(200000, state.incomeRetire));
+  el('contribution').value = String(state.amount);
+  el('fhsaEligible').checked = state.fhsaEligible;
+  el('fhsaRoom').disabled = !state.fhsaEligible;
+  el('fhsaRoom').value = String(state.fhsaRoom);
+  el('rrspRoom').value = String(state.rrspRoom);
+  el('tfsaRoom').value = String(state.tfsaRoom);
+  el('years').value = String(state.years);
+  el('returnRate').value = String(state.annualReturn);
+}
+
+let lastResult = null;
+
+function renderResults() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = optimizeAllocation(state);
+  lastResult = res;
+
+  el('mtrNowVal').textContent = formatPct(res.mtrNow.combined);
+  el('mtrRetireVal').textContent = formatPct(res.mtrRetire.combined);
+  el('taxRefundVal').textContent = formatMoney(res.taxRefund, lang);
+
+  const spreadSign = res.spread > 0.0001 ? '+' : '';
+  el('spreadVal').textContent = spreadSign + (res.spread * 100).toFixed(2) + '%';
+  el('yearsEcho').textContent = String(res.years);
+  el('projectedVal').textContent = formatMoney(res.projectedAfterTax, lang);
+
+  const acctLabels = {
+    FHSA: t.acctFhsa,
+    RRSP: t.acctRrsp,
+    TFSA: t.acctTfsa
+  };
+  el('priorityChain').textContent = res.priorityOrder
+    .map((k, idx) => `${idx + 1}. ${acctLabels[k]}`)
+    .join(' → ');
+
+  let reasonTpl = t.reasonTfsa;
+  if (res.splitReason === 'rrsp-first') reasonTpl = t.reasonRrsp;
+  else if (res.splitReason === 'bracket-split') reasonTpl = t.reasonSplit;
+  else if (res.splitReason === 'tie-tfsa') reasonTpl = t.reasonTie;
+
+  let reason = reasonTpl
+    .replaceAll('{now}', formatPct(res.mtrNow.combined))
+    .replaceAll('{retire}', formatPct(res.mtrRetire.combined));
+  if (!state.fhsaEligible) reason += ' ' + t.reasonNoFhsaNote;
+  el('reasonText').textContent = reason;
+
+  // Render allocation rows
+  const total = Math.max(1, res.amount);
+  const rows = [
+    { key: 'fhsa', name: t.acctFhsa, hint: t.acctFhsaHint, value: res.allocation.fhsa },
+    { key: 'rrsp', name: t.acctRrsp, hint: t.acctRrspHint, value: res.allocation.rrsp },
+    { key: 'tfsa', name: t.acctTfsa, hint: t.acctTfsaHint, value: res.allocation.tfsa }
+  ];
+  if (res.allocation.taxable > 0) {
+    rows.push({ key: 'taxable', name: t.acctTaxable, hint: t.acctTaxableHint, value: res.allocation.taxable });
+  }
+
+  const list = el('allocationList');
+  list.replaceChildren();
+  for (const row of rows) {
+    const pct = Math.min(100, Math.round((row.value / total) * 100));
+    const card = document.createElement('div');
+    card.className = 'alloc-row' + (row.value === 0 ? ' is-zero' : '');
+
+    const top = document.createElement('div');
+    top.className = 'alloc-top';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'alloc-name';
+    nameEl.textContent = row.name;
+    const amtEl = document.createElement('span');
+    amtEl.className = 'alloc-amount num';
+    amtEl.dir = 'ltr';
+    amtEl.textContent = `${formatMoney(row.value, lang)} (${pct}%)`;
+    top.append(nameEl, amtEl);
+
+    const track = document.createElement('div');
+    track.className = 'alloc-track';
+    const fill = document.createElement('div');
+    fill.className = 'alloc-fill ' + row.key;
+    fill.style.width = pct + '%';
+    track.append(fill);
+
+    const hintEl = document.createElement('p');
+    hintEl.className = 'alloc-hint';
+    hintEl.textContent = row.hint;
+
+    card.append(top, track, hintEl);
+    list.append(card);
+  }
+
+  // Warnings
+  const warnings = [];
+  if (res.flags.lowIncomeNow) warnings.push(t.warnLowIncome);
+  if (res.flags.gisZoneRetire) warnings.push(t.warnGisZone);
+  if (res.flags.oasClawbackZone) warnings.push(t.warnOasZone);
+  if (res.flags.hitRegisteredCap) warnings.push(t.warnCap);
+
+  const warnEl = el('warningsList');
+  warnEl.replaceChildren();
+  if (warnings.length) {
+    for (const msg of warnings) {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      warnEl.append(li);
+    }
+    warnEl.hidden = false;
+  } else {
+    warnEl.hidden = true;
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (key === 'regionBadge') {
+      node.textContent = `CA · ${state.year}`;
+    } else if (t[key] !== undefined) {
+      node.textContent = t[key];
+    }
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'ca-rrsp-tfsa', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  populateProvinceOptions(code);
+  renderResults();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:ca-rrsp-tfsa:v002:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:ca-rrsp-tfsa:v002:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+el('help').onclick = () => dialog.showModal();
+
+function applyState(next) {
+  state = sanitizeState(next);
+  saveState();
+  syncInputsFromState();
+  translate();
+}
+
+// Wire controls
+el('province').onchange = e => {
+  state.province = e.target.value;
+  saveState();
+  renderResults();
+};
+
+el('taxYear').onchange = e => {
+  state.year = Number(e.target.value) === 2025 ? 2025 : 2026;
+  el('regionBadge').textContent = `CA · ${state.year}`;
+  saveState();
+  renderResults();
+};
+
+function bindNumericInput(id, key, min, max, rangeId = null) {
+  const input = el(id);
+  const range = rangeId ? el(rangeId) : null;
+  const update = raw => {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    state[key] = Math.min(max, Math.max(min, n));
+    if (range) range.value = String(Math.min(Number(range.max), state[key]));
+    saveState();
+    renderResults();
+  };
+  input.oninput = e => update(e.target.value);
+  input.onchange = () => { input.value = String(state[key]); };
+  if (range) {
+    range.oninput = e => {
+      const n = Number(e.target.value);
+      state[key] = n;
+      input.value = String(n);
+      saveState();
+      renderResults();
+    };
+  }
+}
+
+bindNumericInput('incomeNow', 'incomeNow', 0, 2000000, 'incomeNowRange');
+bindNumericInput('incomeRetire', 'incomeRetire', 0, 1000000, 'incomeRetireRange');
+bindNumericInput('contribution', 'amount', 0, 1000000);
+bindNumericInput('fhsaRoom', 'fhsaRoom', 0, 16000);
+bindNumericInput('rrspRoom', 'rrspRoom', 0, 500000);
+bindNumericInput('tfsaRoom', 'tfsaRoom', 0, 200000);
+bindNumericInput('years', 'years', 1, 60);
+bindNumericInput('returnRate', 'annualReturn', 0, 20);
+
+el('fhsaEligible').onchange = e => {
+  state.fhsaEligible = e.target.checked;
+  el('fhsaRoom').disabled = !state.fhsaEligible;
+  if (state.fhsaEligible && state.fhsaRoom === 0) {
+    state.fhsaRoom = TAX_DATA[state.year].limits.fhsaAnnual;
+    el('fhsaRoom').value = String(state.fhsaRoom);
+  }
+  saveState();
+  renderResults();
+};
+
+el('presetHome').onclick = () => applyState(PRESETS.home);
+el('presetEarly').onclick = () => applyState(PRESETS.early);
+el('presetPeak').onclick = () => applyState(PRESETS.peak);
+
+el('resetBtn').onclick = () => {
+  undoSnapshot = { ...state };
+  applyState(DEFAULT_STATE);
+  const t = messages[currentLang()];
+  showToast(t.resetDone, 4000, () => {
+    if (undoSnapshot) {
+      applyState(undoSnapshot);
+      undoSnapshot = null;
+    }
+  });
+};
+
+function buildShareHash() {
+  const p = new URLSearchParams({
+    p: state.province,
+    y: String(state.year),
+    in: String(Math.round(state.incomeNow)),
+    ret: String(Math.round(state.incomeRetire)),
+    amt: String(Math.round(state.amount)),
+    fhsa: state.fhsaEligible ? '1' : '0',
+    fr: String(Math.round(state.fhsaRoom)),
+    rr: String(Math.round(state.rrspRoom)),
+    tr: String(Math.round(state.tfsaRoom)),
+    yr: String(state.years),
+    rt: String(state.annualReturn)
+  });
+  return '#' + p.toString();
+}
+
+async function copyFallback(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+el('shareBtn').onclick = async () => {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = lastResult || optimizeAllocation(state);
+  const hash = buildShareHash();
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/ca-rrsp-tfsa/' + hash
+    : location.origin + location.pathname + hash;
+
+  const summary = [
+    `${t.appTitle} (${state.province} · ${state.year})`,
+    `${t.incomeNowLabel}: ${formatMoney(state.incomeNow, lang)} (${formatPct(res.mtrNow.combined)})`,
+    `${t.incomeRetireLabel}: ${formatMoney(state.incomeRetire, lang)} (${formatPct(res.mtrRetire.combined)})`,
+    `${t.contributionLabel}: ${formatMoney(state.amount, lang)} → ${t.acctFhsa} ${formatMoney(res.allocation.fhsa, lang)}, ${t.acctRrsp} ${formatMoney(res.allocation.rrsp, lang)}, ${t.acctTfsa} ${formatMoney(res.allocation.tfsa, lang)}`,
+    `${t.taxRefundLabel}: ${formatMoney(res.taxRefund, lang)}`,
+    shareUrl
+  ].join('\n');
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `${t.appTitle} (${state.province} · ${state.year})`,
+        text: summary,
+        url: shareUrl
+      });
+      return;
+    } catch {}
+  }
+
+  await copyFallback(summary);
+  showToast(t.shareCopied, 1800);
+};
+
+// Initial sync and render
+populateProvinceOptions(currentLang());
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'ca-rrsp-tfsa-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
