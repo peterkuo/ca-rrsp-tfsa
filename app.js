@@ -1,498 +1,472 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const langStorageKey = 'ca-rrsp-tfsa.language';
-const stateStorageKey = 'ca-rrsp-tfsa.state.v1';
+(() => {
+  const calc = globalThis.caRrspTfsaCalc;
+  const shell = globalThis.calcKitShell;
+  const desc = globalThis.CalculatorDescriptor;
+  if (!calc || !shell || !desc) return;
 
-const DEFAULT_STATE = Object.freeze({
-  schemaVersion: 1,
-  province: 'ON',
-  year: 2026,
-  incomeNow: 85000,
-  incomeRetire: 50000,
-  amount: 12000,
-  fhsaEligible: true,
-  fhsaRoom: 8000,
-  rrspRoom: 18000,
-  tfsaRoom: 7000,
-  years: 20,
-  annualReturn: 6
-});
+  const { STORAGE_KEYS, PRESETS } = calc;
+  const FIELD_IDS = (desc.inputs || []).map(f => f.id);
+  const DEFAULT_STATE = Object.freeze(
+    Object.fromEntries((desc.inputs || []).map(f => [f.id, String(f.default)]))
+  );
 
-const PRESETS = {
-  home: { province: 'ON', year: 2026, incomeNow: 95000, incomeRetire: 55000, amount: 15000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 20000, tfsaRoom: 7000, years: 20, annualReturn: 6 },
-  early: { province: 'BC', year: 2026, incomeNow: 48000, incomeRetire: 55000, amount: 7000, fhsaEligible: true, fhsaRoom: 8000, rrspRoom: 8640, tfsaRoom: 7000, years: 30, annualReturn: 6.5 },
-  peak: { province: 'AB', year: 2026, incomeNow: 185000, incomeRetire: 75000, amount: 30000, fhsaEligible: false, fhsaRoom: 0, rrspRoom: 33810, tfsaRoom: 7000, years: 15, annualReturn: 6 }
-};
-
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-const toastMsg = el('toastMsg');
-const undoBtn = el('undoBtn');
-
-let toastTimer = 0;
-let undoSnapshot = null;
-
-function hideToast() {
-  clearTimeout(toastTimer);
-  toast.classList.remove('show', 'has-action');
-  if (undoBtn) undoBtn.hidden = true;
-  if (typeof toast.hidePopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  function createDefaultState() {
+    return { ...DEFAULT_STATE };
   }
-}
 
-function showToast(message, durationMs = 1800, onUndo = null) {
-  if (!toast || !toastMsg) return;
-  clearTimeout(toastTimer);
-  toastMsg.textContent = String(message ?? '');
-  if (undoBtn) {
-    undoBtn.hidden = !onUndo;
-    toast.classList.toggle('has-action', Boolean(onUndo));
-    undoBtn.onclick = onUndo ? () => {
-      const fn = onUndo;
-      hideToast();
-      fn();
-    } : null;
-  }
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(hideToast, durationMs);
-}
-
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
-
-function currentLang() {
-  return choice || detectLanguage(navigator.languages, navigator.language);
-}
-
-function sanitizeState(raw) {
-  const num = (v, min, max, fallback) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  const stateSchema = {
+    isValidV2: raw => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      for (const k of FIELD_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+        if (typeof raw[k] !== 'string') return false;
+      }
+      return calc.compute(raw).ok === true;
+    },
+    runtimeToV2: rt => Object.fromEntries(FIELD_IDS.map(k => [k, String(rt[k] ?? '')])),
+    v2ToRuntime: v2 => Object.fromEntries(FIELD_IDS.map(k => [k, String(v2[k] ?? '')]))
   };
-  const yr = Number(raw?.year);
-  const year = TAX_DATA[yr] ? yr : DEFAULT_STATE.year;
-  const province = TAX_DATA[year].provinces[raw?.province] ? raw.province : DEFAULT_STATE.province;
-  return {
-    schemaVersion: 1,
-    province,
-    year,
-    incomeNow: num(raw?.incomeNow, 0, 2000000, DEFAULT_STATE.incomeNow),
-    incomeRetire: num(raw?.incomeRetire, 0, 1000000, DEFAULT_STATE.incomeRetire),
-    amount: num(raw?.amount, 0, 1000000, DEFAULT_STATE.amount),
-    fhsaEligible: raw?.fhsaEligible === undefined ? DEFAULT_STATE.fhsaEligible : Boolean(raw.fhsaEligible),
-    fhsaRoom: num(raw?.fhsaRoom, 0, 16000, DEFAULT_STATE.fhsaRoom),
-    rrspRoom: num(raw?.rrspRoom, 0, 500000, DEFAULT_STATE.rrspRoom),
-    tfsaRoom: num(raw?.tfsaRoom, 0, 200000, DEFAULT_STATE.tfsaRoom),
-    years: Math.round(num(raw?.years, 1, 60, DEFAULT_STATE.years)),
-    annualReturn: num(raw?.annualReturn, 0, 20, DEFAULT_STATE.annualReturn)
-  };
-}
 
-function parseHashState() {
-  if (!location.hash || location.hash.length < 2) return null;
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (!params.has('p') && !params.has('in') && !params.has('amt')) return null;
-  return sanitizeState({
-    province: params.get('p'),
-    year: params.get('y'),
-    incomeNow: params.get('in'),
-    incomeRetire: params.get('ret'),
-    amount: params.get('amt'),
-    fhsaEligible: params.get('fhsa') !== '0',
-    fhsaRoom: params.get('fr') ?? DEFAULT_STATE.fhsaRoom,
-    rrspRoom: params.get('rr') ?? DEFAULT_STATE.rrspRoom,
-    tfsaRoom: params.get('tr') ?? DEFAULT_STATE.tfsaRoom,
-    years: params.get('yr') ?? DEFAULT_STATE.years,
-    annualReturn: params.get('rt') ?? DEFAULT_STATE.annualReturn
-  });
-}
+  const storage = shell.createStorageAdapter(STORAGE_KEYS, stateSchema);
+  let currentLang = 'en';
+  let runtime = createDefaultState();
+  let drafts = {};
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let lastResult = null;
 
-function loadInitialState() {
-  const fromHash = parseHashState();
-  if (fromHash) return fromHash;
-  try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') return sanitizeState(parsed);
-    }
-  } catch {}
-  return { ...DEFAULT_STATE };
-}
-
-let state = loadInitialState();
-
-function saveState() {
-  try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
-  } catch {}
-}
-
-function populateProvinceOptions(lang) {
-  const select = el('province');
-  const prev = state.province;
-  select.replaceChildren();
-  const provs = TAX_DATA[state.year].provinces;
-  const codes = Object.keys(provs).sort((a, b) => provs[a].name[lang].localeCompare(provs[b].name[lang], lang));
-  for (const code of codes) {
-    select.add(new Option(`${provs[code].name[lang]} (${code})`, code));
-  }
-  select.value = prev;
-}
-
-function formatMoney(n, lang) {
-  const rounded = Math.round(n);
-  if (lang === 'fr') return rounded.toLocaleString('fr-CA') + ' $';
-  return '$' + rounded.toLocaleString('en-CA');
-}
-
-function formatPct(r) {
-  return (r * 100).toFixed(2) + '%';
-}
-
-function syncInputsFromState() {
-  el('province').value = state.province;
-  el('taxYear').value = String(state.year);
-  el('incomeNow').value = String(state.incomeNow);
-  el('incomeNowRange').value = String(Math.min(300000, state.incomeNow));
-  el('incomeRetire').value = String(state.incomeRetire);
-  el('incomeRetireRange').value = String(Math.min(200000, state.incomeRetire));
-  el('contribution').value = String(state.amount);
-  el('fhsaEligible').checked = state.fhsaEligible;
-  el('fhsaRoom').disabled = !state.fhsaEligible;
-  el('fhsaRoom').value = String(state.fhsaRoom);
-  el('rrspRoom').value = String(state.rrspRoom);
-  el('tfsaRoom').value = String(state.tfsaRoom);
-  el('years').value = String(state.years);
-  el('returnRate').value = String(state.annualReturn);
-}
-
-let lastResult = null;
-
-function renderResults() {
-  const lang = currentLang();
-  const t = messages[lang];
-  const res = optimizeAllocation(state);
-  lastResult = res;
-
-  el('mtrNowVal').textContent = formatPct(res.mtrNow.combined);
-  el('mtrRetireVal').textContent = formatPct(res.mtrRetire.combined);
-  el('taxRefundVal').textContent = formatMoney(res.taxRefund, lang);
-
-  const spreadSign = res.spread > 0.0001 ? '+' : '';
-  el('spreadVal').textContent = spreadSign + (res.spread * 100).toFixed(2) + '%';
-  el('yearsEcho').textContent = String(res.years);
-  el('projectedVal').textContent = formatMoney(res.projectedAfterTax, lang);
-
-  const acctLabels = {
-    FHSA: t.acctFhsa,
-    RRSP: t.acctRrsp,
-    TFSA: t.acctTfsa
-  };
-  el('priorityChain').textContent = res.priorityOrder
-    .map((k, idx) => `${idx + 1}. ${acctLabels[k]}`)
-    .join(' → ');
-
-  let reasonTpl = t.reasonTfsa;
-  if (res.splitReason === 'rrsp-first') reasonTpl = t.reasonRrsp;
-  else if (res.splitReason === 'bracket-split') reasonTpl = t.reasonSplit;
-  else if (res.splitReason === 'tie-tfsa') reasonTpl = t.reasonTie;
-
-  let reason = reasonTpl
-    .replaceAll('{now}', formatPct(res.mtrNow.combined))
-    .replaceAll('{retire}', formatPct(res.mtrRetire.combined));
-  if (!state.fhsaEligible) reason += ' ' + t.reasonNoFhsaNote;
-  el('reasonText').textContent = reason;
-
-  // Render allocation rows
-  const total = Math.max(1, res.amount);
-  const rows = [
-    { key: 'fhsa', name: t.acctFhsa, hint: t.acctFhsaHint, value: res.allocation.fhsa },
-    { key: 'rrsp', name: t.acctRrsp, hint: t.acctRrspHint, value: res.allocation.rrsp },
-    { key: 'tfsa', name: t.acctTfsa, hint: t.acctTfsaHint, value: res.allocation.tfsa }
-  ];
-  if (res.allocation.taxable > 0) {
-    rows.push({ key: 'taxable', name: t.acctTaxable, hint: t.acctTaxableHint, value: res.allocation.taxable });
+  function getDict() {
+    const m = typeof messages !== 'undefined' ? messages : {};
+    return m[currentLang] || m.en || {};
   }
 
-  const list = el('allocationList');
-  list.replaceChildren();
-  for (const row of rows) {
-    const pct = Math.min(100, Math.round((row.value / total) * 100));
-    const card = document.createElement('div');
-    card.className = 'alloc-row' + (row.value === 0 ? ' is-zero' : '');
-
-    const top = document.createElement('div');
-    top.className = 'alloc-top';
-    const nameEl = document.createElement('span');
-    nameEl.className = 'alloc-name';
-    nameEl.textContent = row.name;
-    const amtEl = document.createElement('span');
-    amtEl.className = 'alloc-amount num';
-    amtEl.dir = 'ltr';
-    amtEl.textContent = `${formatMoney(row.value, lang)} (${pct}%)`;
-    top.append(nameEl, amtEl);
-
-    const track = document.createElement('div');
-    track.className = 'alloc-track';
-    const fill = document.createElement('div');
-    fill.className = 'alloc-fill ' + row.key;
-    fill.style.width = pct + '%';
-    track.append(fill);
-
-    const hintEl = document.createElement('p');
-    hintEl.className = 'alloc-hint';
-    hintEl.textContent = row.hint;
-
-    card.append(top, track, hintEl);
-    list.append(card);
+  function formatCadCents(cents) {
+    const n = Number(cents);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    const abs = Math.round(Math.abs(n));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-C$' : 'C$') + grouped + '.' + rem;
   }
 
-  // Warnings
-  const warnings = [];
-  if (res.flags.lowIncomeNow) warnings.push(t.warnLowIncome);
-  if (res.flags.gisZoneRetire) warnings.push(t.warnGisZone);
-  if (res.flags.oasClawbackZone) warnings.push(t.warnOasZone);
-  if (res.flags.hitRegisteredCap) warnings.push(t.warnCap);
-
-  const warnEl = el('warningsList');
-  warnEl.replaceChildren();
-  if (warnings.length) {
-    for (const msg of warnings) {
-      const li = document.createElement('li');
-      li.textContent = msg;
-      warnEl.append(li);
-    }
-    warnEl.hidden = false;
-  } else {
-    warnEl.hidden = true;
+  function setLang(lang, persist = true) {
+    currentLang = (lang === 'fr' || lang === 'zh-TW') ? lang : 'en';
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = 'ltr';
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    if (persist) storage.safeSet(STORAGE_KEYS.lang, currentLang);
+    const d = getDict();
+    if (d.title) document.title = d.title;
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const k = el.dataset.text;
+      if (k && d[k]) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-title]').forEach(el => {
+      const k = el.dataset.title;
+      if (k && d[k]) el.title = d[k];
+    });
+    render();
   }
-}
 
-function translate() {
-  const code = currentLang();
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) {
-    const key = node.dataset.text;
-    if (key === 'regionBadge') {
-      node.textContent = `CA · ${state.year}`;
-    } else if (t[key] !== undefined) {
-      node.textContent = t[key];
-    }
+  function armUndo(prevRuntime, prevDrafts) {
+    undoSnapshot = { runtime: { ...prevRuntime }, drafts: { ...prevDrafts } };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoSnapshot = null; renderAlerts(); }, 8000);
   }
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'ca-rrsp-tfsa', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+
+  function syncInputsToDom() {
+    const st = storage.getState();
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = Object.prototype.hasOwnProperty.call(drafts, id) ? drafts[id] : runtime[id];
+      if (el.value !== String(val)) el.value = String(val);
+      el.setAttribute('aria-invalid', Object.prototype.hasOwnProperty.call(drafts, id) ? 'true' : 'false');
+    });
+
+    const toggle = document.getElementById('saveToggle');
+    if (toggle) toggle.checked = st.storageOptIn;
+    const hasSavedControls = st.storageOptIn || st.storageCorruptError || st.conflictPending || st.clearFailedError;
+    const clearBtn = document.getElementById('clearSavedBtn');
+    const confirmBtn = document.getElementById('confirmClearBtn');
+    const cancelBtn = document.getElementById('cancelClearBtn');
+    if (clearBtn) clearBtn.hidden = !hasSavedControls || st.pendingClearConfirm;
+    if (confirmBtn) confirmBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+    if (cancelBtn) cancelBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
   }
-  populateProvinceOptions(code);
-  renderResults();
-}
 
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(langStorageKey, choice);
-    else localStorage.removeItem(langStorageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null, '', url);
-  }
-  translate();
-};
+  function renderAlerts() {
+    const host = document.getElementById('alertHost');
+    if (!host) return;
+    host.textContent = '';
+    const d = getDict();
+    const st = storage.getState();
 
-window.addEventListener('languagechange', () => {
-  if (!choice) translate();
-});
-el('help').onclick = () => dialog.showModal();
-
-function applyState(next) {
-  state = sanitizeState(next);
-  saveState();
-  syncInputsFromState();
-  translate();
-}
-
-// Wire controls
-el('province').onchange = e => {
-  state.province = e.target.value;
-  saveState();
-  renderResults();
-};
-
-el('taxYear').onchange = e => {
-  state.year = Number(e.target.value) === 2025 ? 2025 : 2026;
-  el('regionBadge').textContent = `CA · ${state.year}`;
-  saveState();
-  renderResults();
-};
-
-function bindNumericInput(id, key, min, max, rangeId = null) {
-  const input = el(id);
-  const range = rangeId ? el(rangeId) : null;
-  const update = raw => {
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return;
-    state[key] = Math.min(max, Math.max(min, n));
-    if (range) range.value = String(Math.min(Number(range.max), state[key]));
-    saveState();
-    renderResults();
-  };
-  input.oninput = e => update(e.target.value);
-  input.onchange = () => { input.value = String(state[key]); };
-  if (range) {
-    range.oninput = e => {
-      const n = Number(e.target.value);
-      state[key] = n;
-      input.value = String(n);
-      saveState();
-      renderResults();
-    };
-  }
-}
-
-bindNumericInput('incomeNow', 'incomeNow', 0, 2000000, 'incomeNowRange');
-bindNumericInput('incomeRetire', 'incomeRetire', 0, 1000000, 'incomeRetireRange');
-bindNumericInput('contribution', 'amount', 0, 1000000);
-bindNumericInput('fhsaRoom', 'fhsaRoom', 0, 16000);
-bindNumericInput('rrspRoom', 'rrspRoom', 0, 500000);
-bindNumericInput('tfsaRoom', 'tfsaRoom', 0, 200000);
-bindNumericInput('years', 'years', 1, 60);
-bindNumericInput('returnRate', 'annualReturn', 0, 20);
-
-el('fhsaEligible').onchange = e => {
-  state.fhsaEligible = e.target.checked;
-  el('fhsaRoom').disabled = !state.fhsaEligible;
-  if (state.fhsaEligible && state.fhsaRoom === 0) {
-    state.fhsaRoom = TAX_DATA[state.year].limits.fhsaAnnual;
-    el('fhsaRoom').value = String(state.fhsaRoom);
-  }
-  saveState();
-  renderResults();
-};
-
-el('presetHome').onclick = () => applyState(PRESETS.home);
-el('presetEarly').onclick = () => applyState(PRESETS.early);
-el('presetPeak').onclick = () => applyState(PRESETS.peak);
-
-el('resetBtn').onclick = () => {
-  undoSnapshot = { ...state };
-  applyState(DEFAULT_STATE);
-  const t = messages[currentLang()];
-  showToast(t.resetDone, 4000, () => {
     if (undoSnapshot) {
-      applyState(undoSnapshot);
-      undoSnapshot = null;
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.undoNotice;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-sm';
+      btn.textContent = d.undoBtn;
+      btn.onclick = () => {
+        if (!undoSnapshot) return;
+        runtime = { ...undoSnapshot.runtime };
+        drafts = { ...undoSnapshot.drafts };
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        if (storage.getState().storageOptIn && Object.keys(drafts).length === 0) {
+          storage.writeStateV2(runtime, false);
+        }
+        render();
+      };
+      box.append(p, btn);
+      host.appendChild(box);
     }
-  });
-};
 
-function buildShareHash() {
-  const p = new URLSearchParams({
-    p: state.province,
-    y: String(state.year),
-    in: String(Math.round(state.incomeNow)),
-    ret: String(Math.round(state.incomeRetire)),
-    amt: String(Math.round(state.amount)),
-    fhsa: state.fhsaEligible ? '1' : '0',
-    fr: String(Math.round(state.fhsaRoom)),
-    rr: String(Math.round(state.rrspRoom)),
-    tr: String(Math.round(state.tfsaRoom)),
-    yr: String(state.years),
-    rt: String(state.annualReturn)
-  });
-  return '#' + p.toString();
-}
+    if (st.clearFailedError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.clearFailedNotice;
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-sm btn-danger';
+      retryBtn.textContent = d.retryClear;
+      retryBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+      box.append(p, retryBtn);
+      host.appendChild(box);
+    }
 
-async function copyFallback(text) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {}
+    if (st.storageCorruptError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.corruptNotice;
+      if (!st.pendingRecoverConfirm) {
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'btn-sm';
+        startBtn.textContent = d.recoverDefaults;
+        startBtn.onclick = () => { storage.setPendingRecoverConfirm(true); renderAlerts(); };
+        box.append(p, startBtn);
+      } else {
+        const clearOnlyBtn = document.createElement('button');
+        clearOnlyBtn.type = 'button';
+        clearOnlyBtn.className = 'btn-sm btn-danger';
+        clearOnlyBtn.textContent = d.clearCorruptOnly;
+        clearOnlyBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+        const clearResetBtn = document.createElement('button');
+        clearResetBtn.type = 'button';
+        clearResetBtn.className = 'btn-sm btn-danger';
+        clearResetBtn.textContent = d.resetInputsToo;
+        clearResetBtn.onclick = () => {
+          armUndo(runtime, drafts);
+          if (storage.clearAllAppStorage()) {
+            runtime = createDefaultState();
+            drafts = {};
+          }
+          render();
+        };
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-sm';
+        cancelBtn.textContent = d.cancelBtn;
+        cancelBtn.onclick = () => { storage.setPendingRecoverConfirm(false); renderAlerts(); };
+        box.append(p, clearOnlyBtn, clearResetBtn, cancelBtn);
+      }
+      host.appendChild(box);
+    }
+
+    if (st.conflictPending) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.conflictNotice;
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn-sm';
+      reloadBtn.textContent = d.reloadLatest;
+      reloadBtn.onclick = () => {
+        const loaded = storage.reloadLatestFromStorage();
+        if (loaded.ok) { runtime = loaded.runtime; drafts = {}; }
+        render();
+      };
+      const overwriteBtn = document.createElement('button');
+      overwriteBtn.type = 'button';
+      overwriteBtn.className = 'btn-sm';
+      overwriteBtn.textContent = d.overwriteSaved;
+      overwriteBtn.onclick = () => {
+        storage.clearConflict();
+        storage.writeStateV2(runtime, true, true);
+        render();
+      };
+      box.append(p, reloadBtn, overwriteBtn);
+      host.appendChild(box);
+    }
   }
-  try {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
-el('shareBtn').onclick = async () => {
-  const lang = currentLang();
-  const t = messages[lang];
-  const res = lastResult || optimizeAllocation(state);
-  const hash = buildShareHash();
-  const shareUrl = location.protocol === 'file:'
-    ? 'https://peterkuo.github.io/ca-rrsp-tfsa/' + hash
-    : location.origin + location.pathname + hash;
+  function render() {
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    if (mBox) mBox.hidden = true;
+    if (mArea) mArea.value = '';
 
-  const summary = [
-    `${t.appTitle} (${state.province} · ${state.year})`,
-    `${t.incomeNowLabel}: ${formatMoney(state.incomeNow, lang)} (${formatPct(res.mtrNow.combined)})`,
-    `${t.incomeRetireLabel}: ${formatMoney(state.incomeRetire, lang)} (${formatPct(res.mtrRetire.combined)})`,
-    `${t.contributionLabel}: ${formatMoney(state.amount, lang)} → ${t.acctFhsa} ${formatMoney(res.allocation.fhsa, lang)}, ${t.acctRrsp} ${formatMoney(res.allocation.rrsp, lang)}, ${t.acctTfsa} ${formatMoney(res.allocation.tfsa, lang)}`,
-    `${t.taxRefundLabel}: ${formatMoney(res.taxRefund, lang)}`,
-    shareUrl
-  ].join('\n');
+    syncInputsToDom();
+    renderAlerts();
 
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: `${t.appTitle} (${state.province} · ${state.year})`,
-        text: summary,
-        url: shareUrl
-      });
+    const d = getDict();
+    const res = calc.evaluateRuntimeWithDrafts(runtime, drafts);
+    lastResult = res;
+
+    const statusEl = document.getElementById('statusBanner');
+    const actionBtns = ['copyBtn', 'csvBtn', 'printBtn'].map(id => document.getElementById(id));
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const OUTPUT_IDS = [
+      'msRrspVal', 'msRefundVal', 'msTotalRoomVal',
+      'kpiRrspRoomVal', 'kpiRefundVal', 'kpiTotalRoomVal', 'kpiPenaltyVal',
+      'rowRrsp18Val', 'rowRrspNewVal', 'rowRrspTotalVal',
+      'rowTfsaLimitsVal', 'rowTfsaTotalVal', 'rowFhsaRoomVal',
+      'rowPlannedTotalVal', 'rowRrspRefundVal', 'rowFhsaRefundVal',
+      'rowTotalRefundVal', 'rowPenaltyDetailVal'
+    ];
+
+    if (!res.ok) {
+      if (res.errorField) {
+        const badEl = document.getElementById(res.errorField);
+        if (badEl) badEl.setAttribute('aria-invalid', 'true');
+      }
+      if (statusEl) {
+        statusEl.className = 'status-banner status-danger';
+        statusEl.textContent = d.errInvalidInput + (res.errorField ? ' (' + res.errorField + ')' : '');
+      }
+      OUTPUT_IDS.forEach(id => setText(id, '—'));
+      actionBtns.forEach(b => { if (b) b.disabled = true; });
       return;
-    } catch {}
+    }
+    actionBtns.forEach(b => { if (b) b.disabled = false; });
+
+    setText('msRrspVal', formatCadCents(res.rrspNewRoom2026Cad));
+    setText('msRefundVal', formatCadCents(res.totalTaxRefundCad));
+    setText('msTotalRoomVal', formatCadCents(res.totalRegisteredRoomCad));
+
+    setText('kpiRrspRoomVal', formatCadCents(res.rrspNewRoom2026Cad));
+    setText('kpiRefundVal', formatCadCents(res.totalTaxRefundCad));
+    setText('kpiTotalRoomVal', formatCadCents(res.totalRegisteredRoomCad));
+    setText('kpiPenaltyVal', `${formatCadCents(res.totalMonthlyPenaltyCad)} ${d.perMo}`);
+
+    const capTag = res.rrspHitCap ? d.tagCapReached : d.tagBelowCap;
+    setText('rowRrsp18Val', `${formatCadCents(res.rrspEighteenPctCad)} · ${capTag}`);
+    setText('rowRrspNewVal', formatCadCents(res.rrspNewRoom2026Cad));
+    setText('rowRrspTotalVal', `${formatCadCents(res.rrspTotalRoomCad)} (${formatCadCents(res.rrspRemainingRoomCad)} ${d.tagRem})`);
+    setText('rowTfsaLimitsVal', `${formatCadCents(res.tfsaAnnualLimitCad)} / ${formatCadCents(res.tfsaCumulativeLimitCad)}`);
+    setText('rowTfsaTotalVal', `${formatCadCents(res.tfsaTotalRoomCad)} (${formatCadCents(res.tfsaRemainingRoomCad)} ${d.tagRem})`);
+    setText('rowFhsaRoomVal', `${formatCadCents(res.fhsaAvailableRoomCad)} (${formatCadCents(res.fhsaRemainingRoomCad)} ${d.tagRem})`);
+    setText('rowPlannedTotalVal', formatCadCents(res.totalPlannedContribCad));
+    setText('rowRrspRefundVal', formatCadCents(res.rrspTaxRefundCad));
+    setText('rowFhsaRefundVal', formatCadCents(res.fhsaTaxRefundCad));
+    setText('rowTotalRefundVal', formatCadCents(res.totalTaxRefundCad));
+    setText('rowPenaltyDetailVal', `${formatCadCents(res.totalMonthlyPenaltyCad)} ${d.perMo} (RRSP ${formatCadCents(res.rrspMonthlyPenaltyCad)} · TFSA ${formatCadCents(res.tfsaMonthlyPenaltyCad)} · FHSA ${formatCadCents(res.fhsaMonthlyPenaltyCad)})`);
+
+    let bannerCls = 'status-ok';
+    let bannerMsg = d.stOk;
+    if (res.hasPenalty) {
+      bannerCls = 'status-danger';
+      bannerMsg = d.stPenalty;
+    } else if (res.hasOverContribution) {
+      bannerCls = 'status-warn';
+      bannerMsg = d.stGraceOnly;
+    }
+    if (statusEl) {
+      statusEl.className = 'status-banner ' + bannerCls;
+      statusEl.textContent = bannerMsg;
+    }
   }
 
-  await copyFallback(summary);
-  showToast(t.shareCopied, 1800);
-};
+  function showToast(text) {
+    const el = document.getElementById('toastStatus');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.textContent = ''; }, 3000);
+  }
 
-// Initial sync and render
-populateProvinceOptions(currentLang());
-syncInputsFromState();
-translate();
+  function onFieldInput(id, raw) {
+    const trimmed = String(raw).trim();
+    const candidate = { ...runtime, ...drafts, [id]: trimmed };
+    const check = calc.compute(candidate);
+    if (check.ok) {
+      drafts = {};
+      runtime = candidate;
+      storage.setDirty(true);
+      if (storage.getState().storageOptIn) {
+        storage.writeStateV2(runtime, false);
+      }
+    } else {
+      drafts = { ...drafts, [id]: raw };
+    }
+    render();
+  }
 
-;(() => {
-  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
-  if (!b || b.dataset.boundShareApp) return;
-  b.dataset.boundShareApp = '1';
-  b.addEventListener('click', async () => {
-    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
-    const title = document.title || '';
-    try {
-      if (navigator.share) { await navigator.share({ title, url: u }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
-  });
+  function buildSummaryText() {
+    if (!lastResult || !lastResult.ok) return '';
+    const r = lastResult;
+    const d = getDict();
+    return [
+      d.title,
+      `${d.kpiRrspRoom}: ${formatCadCents(r.rrspNewRoom2026Cad)} | ${d.rowRrspTotal}: ${formatCadCents(r.rrspTotalRoomCad)}`,
+      `TFSA: ${formatCadCents(r.tfsaTotalRoomCad)} (2026 ${formatCadCents(r.tfsaAnnualLimitCad)} / Cum. ${formatCadCents(r.tfsaCumulativeLimitCad)}) | FHSA: ${formatCadCents(r.fhsaAvailableRoomCad)}`,
+      `${d.kpiRefund}: ${formatCadCents(r.totalTaxRefundCad)} | ${d.kpiPenalty}: ${formatCadCents(r.totalMonthlyPenaltyCad)} ${d.perMo}`
+    ].join('\n');
+  }
+
+  function exportCsv() {
+    if (!lastResult || !lastResult.ok) return;
+    const r = lastResult;
+    const d = getDict();
+    const colItem = currentLang === 'zh-TW' ? '項目' : (currentLang === 'fr' ? 'Élément' : 'Metric');
+    const colVal = currentLang === 'zh-TW' ? '數值' : (currentLang === 'fr' ? 'Valeur' : 'Value');
+    const rows = [
+      [colItem, colVal],
+      ['Rule Set', calc.LAW_META.ruleSetId],
+      [d.lblEarnedIncome, runtime.priorYearEarnedIncomeCad],
+      [d.lblPa, runtime.pensionAdjustmentCad],
+      [d.lblUnusedRrsp, runtime.unusedRrspRoomCad],
+      [d.lblPlannedRrsp, runtime.plannedRrspContribCad],
+      [d.lblUnusedTfsa, runtime.tfsaUnusedRoomCad],
+      [d.lblPlannedTfsa, runtime.plannedTfsaContribCad],
+      [d.lblFhsaElig, runtime.fhsaEligibility],
+      [d.lblPlannedFhsa, runtime.plannedFhsaContribCad],
+      [d.lblMtr, runtime.marginalTaxRatePct + '%'],
+      [d.rowRrsp18, formatCadCents(r.rrspEighteenPctCad)],
+      [d.rowRrspNew, formatCadCents(r.rrspNewRoom2026Cad)],
+      [d.rowRrspTotal, formatCadCents(r.rrspTotalRoomCad)],
+      [d.rowTfsaLimits, `${formatCadCents(r.tfsaAnnualLimitCad)} / ${formatCadCents(r.tfsaCumulativeLimitCad)}`],
+      [d.rowTfsaTotal, formatCadCents(r.tfsaTotalRoomCad)],
+      [d.rowFhsaRoom, formatCadCents(r.fhsaAvailableRoomCad)],
+      [d.rowPlannedTotal, formatCadCents(r.totalPlannedContribCad)],
+      [d.rowRrspRefund, formatCadCents(r.rrspTaxRefundCad)],
+      [d.rowFhsaRefund, formatCadCents(r.fhsaTaxRefundCad)],
+      [d.rowTotalRefund, formatCadCents(r.totalTaxRefundCad)],
+      [d.rowPenaltyDetail, formatCadCents(r.totalMonthlyPenaltyCad)]
+    ];
+    shell.exportCsvFile('ca-rrsp-tfsa-2026.csv', rows);
+    showToast(d.csvDone);
+  }
+
+  function boot() {
+    const relEl = document.getElementById('activeVersion');
+    if (relEl && typeof RELEASE === 'string') relEl.textContent = RELEASE;
+
+    const savedLang = storage.safeGet(STORAGE_KEYS.lang);
+    const initialLang = (savedLang.ok && (savedLang.value === 'en' || savedLang.value === 'fr' || savedLang.value === 'zh-TW'))
+      ? savedLang.value
+      : 'en';
+
+    const booted = storage.bootFromStorage();
+    if (booted.restored && booted.runtime) runtime = booted.runtime;
+
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', e => onFieldInput(id, e.target.value));
+        el.addEventListener('change', e => onFieldInput(id, e.target.value));
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        armUndo(runtime, drafts);
+        runtime = { ...createDefaultState(), ...PRESETS[key] };
+        drafts = {};
+        if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+        render();
+      });
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      armUndo(runtime, drafts);
+      runtime = createDefaultState();
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+      render();
+    });
+
+    document.getElementById('langSelect')?.addEventListener('change', e => setLang(e.target.value, true));
+
+    document.getElementById('saveToggle')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (storage.getState().storageCorruptError) { e.target.checked = false; render(); return; }
+        storage.setPendingClearConfirm(false);
+        storage.writeStateV2(runtime, true);
+      } else {
+        e.target.checked = true;
+        storage.setPendingClearConfirm(true);
+      }
+      render();
+    });
+
+    document.getElementById('clearSavedBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(true);
+      render();
+    });
+    document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+      storage.clearAllAppStorage();
+      render();
+    });
+    document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(false);
+      render();
+    });
+
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    document.getElementById('closeManualCopyBtn')?.addEventListener('click', () => {
+      if (mBox) mBox.hidden = true;
+      if (mArea) mArea.value = '';
+    });
+
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (!text) return;
+      const ok = await shell.copyTextWithFallback(text, mBox, mArea);
+      showToast(ok ? getDict().copied : getDict().copyFailed);
+    });
+
+    document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
+
+    document.getElementById('shareBtn')?.addEventListener('click', async () => {
+      const url = shell.getCleanShareUrl('ca-rrsp-tfsa', location);
+      const ok = await shell.copyTextWithFallback(url, mBox, mArea);
+      showToast(ok ? getDict().shared : getDict().copyFailed);
+    });
+
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    const dialog = document.getElementById('aboutDialog');
+    document.getElementById('aboutBtn')?.addEventListener('click', () => dialog?.showModal?.());
+    document.getElementById('closeAboutBtn')?.addEventListener('click', () => dialog?.close?.());
+
+    window.addEventListener('storage', e => {
+      if (storage.handleCrossTabStorageEvent(e)) render();
+    });
+
+    globalThis.webAppCanReload = () => {
+      const st = storage.getState();
+      return !st.dirtyUnsaved && !st.conflictPending && Object.keys(drafts).length === 0;
+    };
+    setLang(initialLang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

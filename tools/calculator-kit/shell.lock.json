@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ca-rrsp-tfsa",
+  "defaultLang": "en",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "f0658ec505c6ad2953cce54d7f4dbf41070a01a28a9c70dd6d5b2619cf353e9a",
+    "site.js": "7c3c1fc67d507102f7f145c761b47440acbb4e732cf910b5e75497306bc1e425",
+    "download.js": "9ede4ad96720e310673094abfcff603872d2999e544a2a4293e9509e6960f190",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

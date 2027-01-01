@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate 2026 Canada CRA registered account limits offline: RRSP 18% earned income (max C$33,810) minus Pension Adjustment + unused room, TFSA C$7,000 annual / C$109,000 cumulative, FHSA C$8,000/yr (C$40,000 lifetime), tax refund estimate, and 1%/month over-contribution penalty.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Canada RRSP / TFSA / FHSA Optimizer">
-  <meta property="og:description" content="Compare Canadian provincial marginal tax rates now vs retirement and prioritize FHSA ($8,000/yr), RRSP, and TFSA contributions completely offline.">
-  <title>Canada RRSP / TFSA / FHSA Optimizer</title>
+  <meta property="og:title" content="Canada RRSP · TFSA · FHSA (2026)">
+  <meta property="og:description" content="Offline 2026 CRA calculator for RRSP (18% capped at C$33,810 minus PA), TFSA (C$7,000 / C$109,000 cumulative), FHSA (C$8,000 / C$40,000 lifetime), tax refund, and 1%/mo excess penalty.">
+  <title>Canada RRSP · TFSA · FHSA (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
-  <script defer src="./tax.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,218 +29,212 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong id="appTitle" data-text="appTitle" dir="ltr">RRSP · TFSA · FHSA</strong>
-        <span class="meta-line" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag" data-text="betaTag">Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5l1.6 3.5 3.4-.8-1.4 3.2 2.4 1.6-2.8 1.2.4 2.3-3.6-1v3.5m0-3.5l-3.6 1 .4-2.3-2.8-1.2 2.4-1.6-1.4-3.2 3.4.8L12 5z" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Canada RRSP · TFSA · FHSA</strong>
+        </div>
+        <span class="sub" data-text="appSub">2026 CRA · RRSP 18% (max C$33,810) − PA · TFSA C$7k/109k · FHSA C$8k/40k</span>
       </div>
-      <div class="topbar-actions">
-        <span class="region-pill" id="regionBadge" data-text="regionBadge" dir="ltr">CA · 2026</span>
-        <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="fr">FR</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ca-rrsp-tfsa-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div class="preset-bar" role="group" aria-label="Quick scenarios">
-      <button id="presetHome" type="button" class="chip" data-text="presetHome">First-time buyer ($95k)</button>
-      <button id="presetEarly" type="button" class="chip" data-text="presetEarly">Early career ($48k)</button>
-      <button id="presetPeak" type="button" class="chip" data-text="presetPeak">Peak earner ($185k)</button>
-      <button id="resetBtn" type="button" class="chip chip-ghost" data-text="reset">Reset</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">CRA 2026: RRSP 18% (max C$33,810) − PA · TFSA C$7,000 (C$109,000 cum.) · FHSA C$8,000/yr (C$40k life) · 1%/mo excess tax</span>
     </div>
 
-    <div class="workspace">
-      <section class="card inputs-card" aria-labelledby="inputsHeading">
-        <div class="card-head">
-          <h1 id="inputsHeading" data-text="inputsHeading">Your Canada Tax Profile</h1>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="2026 Canada Registered Limits Summary">
+      <div class="ms-item"><span data-text="msRrsp">RRSP New Room</span><strong id="msRrspVal">C$18,000.00</strong></div>
+      <div class="ms-item"><span data-text="msRefund">Est. Tax Refund</span><strong id="msRefundVal">C$5,400.00</strong></div>
+      <div class="ms-item"><span data-text="msTotalRoom">Total Room</span><strong id="msTotalRoomVal">C$33,000.00</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">2026 CRA Income, Room &amp; Contributions</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div class="row-two">
-          <label class="field">
-            <span data-text="provinceLabel">Province / Territory</span>
-            <select id="province"></select>
-          </label>
-          <label class="field field-year">
-            <span data-text="taxYearLabel">Tax year</span>
-            <select id="taxYear">
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="defaultMid" data-text="presetMid">$100k Mid</button>
+          <button type="button" class="chip" data-preset="maxCap200k" data-text="presetCap">$200k Cap</button>
+          <button type="button" class="chip" data-preset="pensionWorker" data-text="presetPa">PA $5k</button>
+          <button type="button" class="chip" data-preset="firstHomeBuyer" data-text="presetFhsa">FHSA $16k</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="priorYearEarnedIncomeCad" data-text="lblEarnedIncome">Prior-Year Earned Income (C$)</label>
+            <input id="priorYearEarnedIncomeCad" name="priorYearEarnedIncomeCad" type="text" inputmode="decimal" autocomplete="off" value="100000.00">
+            <small class="hint" data-text="hintEarnedIncome">2025 earned income (ungrouped CAD). 18% builds 2026 RRSP room up to the C$33,810 cap.</small>
+          </div>
+          <div class="field">
+            <label for="pensionAdjustmentCad" data-text="lblPa">Pension Adjustment / PA (C$)</label>
+            <input id="pensionAdjustmentCad" name="pensionAdjustmentCad" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintPa">Box 52 on your 2025 T4. Subtracted from 2026 new RRSP room (floored at C$0).</small>
+          </div>
+          <div class="field">
+            <label for="unusedRrspRoomCad" data-text="lblUnusedRrsp">Unused RRSP Carry-Forward (C$)</label>
+            <input id="unusedRrspRoomCad" name="unusedRrspRoomCad" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintUnusedRrsp">Unused RRSP deduction room from prior years (CRA Notice of Assessment).</small>
+          </div>
+          <div class="field">
+            <label for="plannedRrspContribCad" data-text="lblPlannedRrsp">Planned 2026 RRSP Contrib. (C$)</label>
+            <input id="plannedRrspContribCad" name="plannedRrspContribCad" type="text" inputmode="decimal" autocomplete="off" value="10000.00">
+            <small class="hint" data-text="hintPlannedRrsp">Excess over room beyond the C$2,000 lifetime adult grace buffer incurs 1%/mo tax.</small>
+          </div>
+          <div class="field">
+            <label for="tfsaUnusedRoomCad" data-text="lblUnusedTfsa">Unused TFSA Carry-Forward (C$)</label>
+            <input id="tfsaUnusedRoomCad" name="tfsaUnusedRoomCad" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintUnusedTfsa">Added to 2026 C$7,000 limit (2009–2026 cumulative max is C$109,000 if 18+ since 2009).</small>
+          </div>
+          <div class="field">
+            <label for="plannedTfsaContribCad" data-text="lblPlannedTfsa">Planned 2026 TFSA Contrib. (C$)</label>
+            <input id="plannedTfsaContribCad" name="plannedTfsaContribCad" type="text" inputmode="decimal" autocomplete="off" value="7000.00">
+            <small class="hint" data-text="hintPlannedTfsa">No grace buffer: any TFSA excess above available room incurs 1%/month CRA tax.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="fhsaEligibility" data-text="lblFhsaElig">FHSA Eligibility (First-Time Home Buyer)</label>
+            <select id="fhsaEligibility" name="fhsaEligibility">
+              <option value="eligible_new" data-text="fhsaNew" selected>First Year (C$8,000)</option>
+              <option value="eligible_carry" data-text="fhsaCarry">Carry-Forward (C$16,000)</option>
+              <option value="not_eligible" data-text="fhsaNone">Not Eligible (C$0)</option>
             </select>
+            <small class="hint" data-text="hintFhsaElig">C$8,000 annual room + up to C$8,000 unused carry-forward (C$40,000 lifetime limit).</small>
+          </div>
+          <div class="field">
+            <label for="plannedFhsaContribCad" data-text="lblPlannedFhsa">Planned 2026 FHSA Contrib. (C$)</label>
+            <input id="plannedFhsaContribCad" name="plannedFhsaContribCad" type="text" inputmode="decimal" autocomplete="off" value="8000.00">
+            <small class="hint" data-text="hintPlannedFhsa">Tax-deductible like RRSP; excess above available FHSA room incurs 1%/mo tax.</small>
+          </div>
+          <div class="field">
+            <label for="marginalTaxRatePct" data-text="lblMtr">Combined Marginal Tax Rate (%)</label>
+            <input id="marginalTaxRatePct" name="marginalTaxRatePct" type="text" inputmode="decimal" autocomplete="off" value="30.00">
+            <small class="hint" data-text="hintMtr">Federal + provincial marginal rate (0–60%) used to estimate RRSP &amp; FHSA tax refund.</small>
+          </div>
+        </div>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
           </label>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="incomeNow" data-text="incomeNowLabel">Current taxable income</label>
-            <span class="rate-badge"><span data-text="mtrNowShort">Marginal rate now</span>: <strong id="mtrNowVal" class="num" dir="ltr">29.65%</strong></span>
-          </div>
-          <div class="input-money">
-            <span class="currency" aria-hidden="true">$</span>
-            <input id="incomeNow" type="number" min="0" max="2000000" step="1000" inputmode="numeric" value="85000">
-          </div>
-          <input id="incomeNowRange" type="range" min="0" max="300000" step="1000" value="85000" aria-label="Current taxable income slider">
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="incomeRetire" data-text="incomeRetireLabel">Expected retirement income</label>
-            <span class="rate-badge"><span data-text="mtrRetireShort">Retirement rate</span>: <strong id="mtrRetireVal" class="num" dir="ltr">19.05%</strong></span>
-          </div>
-          <div class="input-money">
-            <span class="currency" aria-hidden="true">$</span>
-            <input id="incomeRetire" type="number" min="0" max="1000000" step="1000" inputmode="numeric" value="50000">
-          </div>
-          <input id="incomeRetireRange" type="range" min="0" max="200000" step="1000" value="50000" aria-label="Expected retirement income slider">
-        </div>
-
-        <div class="field">
-          <label for="contribution" data-text="contributionLabel">Amount to invest now</label>
-          <div class="input-money">
-            <span class="currency" aria-hidden="true">$</span>
-            <input id="contribution" type="number" min="0" max="1000000" step="500" inputmode="numeric" value="12000">
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
-
-        <label class="toggle-row" for="fhsaEligible">
-          <input id="fhsaEligible" type="checkbox" checked>
-          <span data-text="fhsaEligibleLabel">First-time home buyer (FHSA eligible)</span>
-        </label>
-
-        <details id="roomDetails" class="room-details">
-          <summary data-text="roomDetailsTitle">Account room &amp; growth assumptions</summary>
-          <div class="room-grid">
-            <label class="field">
-              <span data-text="fhsaRoomLabel">Available FHSA room</span>
-              <div class="input-money">
-                <span class="currency" aria-hidden="true">$</span>
-                <input id="fhsaRoom" type="number" min="0" max="16000" step="500" inputmode="numeric" value="8000">
-              </div>
-            </label>
-            <label class="field">
-              <span data-text="rrspRoomLabel">Available RRSP room</span>
-              <div class="input-money">
-                <span class="currency" aria-hidden="true">$</span>
-                <input id="rrspRoom" type="number" min="0" max="500000" step="500" inputmode="numeric" value="18000">
-              </div>
-            </label>
-            <label class="field">
-              <span data-text="tfsaRoomLabel">Available TFSA room</span>
-              <div class="input-money">
-                <span class="currency" aria-hidden="true">$</span>
-                <input id="tfsaRoom" type="number" min="0" max="200000" step="500" inputmode="numeric" value="7000">
-              </div>
-            </label>
-            <div class="row-two">
-              <label class="field">
-                <span data-text="yearsLabel">Years to retirement</span>
-                <input id="years" type="number" min="1" max="60" step="1" inputmode="numeric" value="20">
-              </label>
-              <label class="field">
-                <span data-text="returnLabel">Expected annual return (%)</span>
-                <input id="returnRate" type="number" min="0" max="20" step="0.5" inputmode="decimal" value="6">
-              </label>
-            </div>
-          </div>
-        </details>
       </section>
 
-      <section class="card results-card" aria-labelledby="resultHeading" aria-live="polite">
-        <div class="card-head result-head">
-          <h2 id="resultHeading" data-text="resultHeading">Recommended Contribution Order</h2>
-          <button id="shareBtn" type="button" class="btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-            <span data-text="sharePlan">Share plan</span>
-          </button>
-        </div>
-
-        <div class="priority-banner">
-          <div id="priorityChain" class="priority-chain num" dir="ltr">1. FHSA → 2. RRSP → 3. TFSA</div>
-          <p id="reasonText" class="reason-text"></p>
-        </div>
-
-        <div class="metrics-strip">
-          <div class="metric">
-            <span class="metric-label" data-text="taxRefundLabel">Est. CRA tax refund</span>
-            <strong id="taxRefundVal" class="metric-val num" dir="ltr">$0</strong>
-          </div>
-          <div class="metric">
-            <span class="metric-label" data-text="rateSpreadLabel">Rate spread (now − retire)</span>
-            <strong id="spreadVal" class="metric-val num" dir="ltr">0.00%</strong>
-          </div>
-          <div class="metric">
-            <span class="metric-label"><span data-text="projectedLabel">Est. after-tax value</span> (<span id="yearsEcho" class="num">20</span> <span data-text="projectedYearsSuffix">yrs</span>)</span>
-            <strong id="projectedVal" class="metric-val num" dir="ltr">$0</strong>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026 CRA Room, Refund &amp; Penalty Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <div id="allocationList" class="allocation-list"></div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-        <ul id="warningsList" class="warnings-list" hidden></ul>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiRrspRoom">2026 RRSP New Room</span>
+            <strong id="kpiRrspRoomVal" class="kpi-value">C$18,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiRefund">Est. Tax Refund (RRSP+FHSA)</span>
+            <strong id="kpiRefundVal" class="kpi-value">C$5,400.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalRoom">Total Available Room</span>
+            <strong id="kpiTotalRoomVal" class="kpi-value">C$33,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPenalty">Monthly Excess Penalty (1%)</span>
+            <strong id="kpiPenaltyVal" class="kpi-value">C$0.00 / mo</strong>
+          </div>
+        </div>
 
-        <aside class="disclaimer-box">
-          <strong data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</strong>
-          <p data-text="disclaimerBody"></p>
-        </aside>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026 CRA Limits &amp; Tax Summary</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowRrsp18">RRSP 18% of Prior Income (2026 Cap C$33,810)</dt><dd id="rowRrsp18Val">—</dd></div>
+            <div><dt data-text="rowRrspNew">2026 New RRSP Room (min(18%, Cap) − PA)</dt><dd id="rowRrspNewVal">—</dd></div>
+            <div><dt data-text="rowRrspTotal">Total RRSP Room (+ Unused Carry-Forward)</dt><dd id="rowRrspTotalVal">—</dd></div>
+            <div><dt data-text="rowTfsaLimits">2026 TFSA Annual / Cumulative (2009–2026)</dt><dd id="rowTfsaLimitsVal">—</dd></div>
+            <div><dt data-text="rowTfsaTotal">Total Available TFSA Room (2026 + Unused)</dt><dd id="rowTfsaTotalVal">—</dd></div>
+            <div><dt data-text="rowFhsaRoom">Available FHSA Room (C$8k/yr · C$40k Lifetime)</dt><dd id="rowFhsaRoomVal">—</dd></div>
+            <div><dt data-text="rowPlannedTotal">Total Planned Contributions (RRSP+TFSA+FHSA)</dt><dd id="rowPlannedTotalVal">—</dd></div>
+            <div><dt data-text="rowRrspRefund">Est. RRSP Deduction Tax Refund</dt><dd id="rowRrspRefundVal">—</dd></div>
+            <div><dt data-text="rowFhsaRefund">Est. FHSA Deduction Tax Refund</dt><dd id="rowFhsaRefundVal">—</dd></div>
+            <div><dt data-text="rowTotalRefund">Total Estimated Tax Refund</dt><dd id="rowTotalRefundVal">—</dd></div>
+            <div><dt data-text="rowPenaltyDetail">Over-Contribution Monthly Penalty (1%/mo)</dt><dd id="rowPenaltyDetailVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026 CRA) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html" target="_blank" rel="noopener noreferrer">Canada Revenue Agency (CRA) — 2026 RRSP Limit (C$33,810) &amp; TFSA Limit (C$7,000 / C$109,000 Cumulative)</a></li>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account.html" target="_blank" rel="noopener noreferrer">Canada Revenue Agency (CRA) — First Home Savings Account (FHSA: C$8,000/yr, C$40,000 Lifetime)</a></li>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp/what-happens-you-over-your-rrsp-prpp-deduction-limit.html" target="_blank" rel="noopener noreferrer">Canada Revenue Agency (CRA) — Excess Contributions &amp; 1% Per Month Penalty Tax</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="dialog-lang">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
     </div>
-
-    <p data-text="guideIntro"></p>
-    <h3 data-text="guideHowTitle">How the optimizer works</h3>
-    <p data-text="guideHowBody"></p>
-
-    <h3 data-text="disclaimerTitle">Offline estimation disclaimer &amp; sources</h3>
-    <p class="dialog-disclaimer" data-text="disclaimerBody"></p>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ca-rrsp-tfsa-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ca-rrsp-tfsa.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ca-rrsp-tfsa&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastMsg"></span>
-    <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
-  </div>
 </body>
 </html>

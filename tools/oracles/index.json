@@ -1,0 +1,1441 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ca-rrsp-tfsa",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "100,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "500000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "100000",
+          10000000
+        ],
+        [
+          "100000.00",
+          10000000
+        ],
+        [
+          "187833.31",
+          18783331
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "CA-RRSP-INCOME: Strict non-negative CAD money parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "priorYearEarnedIncomeField": {
+        "field": "priorYearEarnedIncomeCad",
+        "outputId": "rrspNewRoom2026Cad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "100000.00",
+          1800000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "5000000.01",
+            null
+          ],
+          [
+            "100,000.00",
+            null
+          ],
+          [
+            "100000.123",
+            null
+          ]
+        ],
+        "basis": "Prior-year earned income in CAD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "pensionAdjustmentField": {
+        "field": "pensionAdjustmentCad",
+        "outputId": "rrspNewRoom2026Cad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000.00",
+          1300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "5,000.00",
+            null
+          ],
+          [
+            "5000.123",
+            null
+          ]
+        ],
+        "basis": "Prior-year Pension Adjustment (PA) in CAD (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "unusedRrspRoomField": {
+        "field": "unusedRrspRoomCad",
+        "outputId": "rrspTotalRoomCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000.00",
+          2300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "5,000.00",
+            null
+          ]
+        ],
+        "basis": "Unused RRSP room carried forward in CAD (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "plannedRrspContribField": {
+        "field": "plannedRrspContribCad",
+        "outputId": "rrspTaxRefundCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10000.00",
+          300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "10,000.00",
+            null
+          ]
+        ],
+        "basis": "Planned 2026 RRSP contribution in CAD (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "tfsaUnusedRoomField": {
+        "field": "tfsaUnusedRoomCad",
+        "outputId": "tfsaTotalRoomCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "14000.00",
+          2100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "14,000.00",
+            null
+          ]
+        ],
+        "basis": "Unused prior-year TFSA room in CAD (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "plannedTfsaContribField": {
+        "field": "plannedTfsaContribCad",
+        "outputId": "tfsaMonthlyPenaltyCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "7000.00",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "7,000.00",
+            null
+          ]
+        ],
+        "basis": "Planned 2026 TFSA contribution in CAD (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "fhsaEligibilityField": {
+        "field": "fhsaEligibility",
+        "outputId": "fhsaAvailableRoomCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "eligible_carry",
+          1600000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "eligible",
+            null
+          ],
+          [
+            "closed",
+            null
+          ]
+        ],
+        "basis": "FHSA eligibility enum (eligible_new / eligible_carry / not_eligible)"
+      },
+      "plannedFhsaContribField": {
+        "field": "plannedFhsaContribCad",
+        "outputId": "fhsaTaxRefundCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "8000.00",
+          240000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "40000.01",
+            null
+          ],
+          [
+            "8,000.00",
+            null
+          ]
+        ],
+        "basis": "Planned 2026 FHSA contribution in CAD (0.00..40000.00, ungrouped, <=2dp)"
+      },
+      "marginalTaxRateField": {
+        "field": "marginalTaxRatePct",
+        "outputId": "rrspTaxRefundCad",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "30.00",
+          300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "60.01",
+            null
+          ],
+          [
+            "30.123",
+            null
+          ]
+        ],
+        "basis": "Combined federal + provincial marginal tax rate % (0.00..60.00, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "rrspCapCliff": {
+        "field": "priorYearEarnedIncomeCad",
+        "outputId": "rrspHitCap",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "187833.30",
+          false
+        ],
+        "at": [
+          "187833.31",
+          true
+        ],
+        "after": [
+          "187833.32",
+          true
+        ],
+        "basis": "2026 CRA RRSP dollar cap C$33,810.00: 187,833.30*18%=33,809.994->33,809.99 (false); 187,833.31*18%=33,809.9958->33,810.00 (true)"
+      },
+      "rrspGraceBufferCliff": {
+        "field": "plannedRrspContribCad",
+        "outputId": "rrspTaxableExcessCad",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "19999.99",
+          0
+        ],
+        "at": [
+          "20000.00",
+          0
+        ],
+        "after": [
+          "20000.01",
+          1
+        ],
+        "basis": "CRA RRSP C$2,000 lifetime grace cushion on default C$18,000 room: <= C$20,000.00 has C$0 taxable excess; C$20,000.01 has C$0.01 taxable excess"
+      },
+      "tfsaZeroGraceCliff": {
+        "field": "plannedTfsaContribCad",
+        "outputId": "tfsaExcessCad",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "6999.99",
+          0
+        ],
+        "at": [
+          "7000.00",
+          0
+        ],
+        "after": [
+          "7000.01",
+          1
+        ],
+        "basis": "CRA TFSA C$7,000 annual limit with C$0 grace cushion: <= C$7,000.00 has C$0 excess; C$7,000.01 has C$0.01 excess"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspDollarCapCad": 3381000,
+        "rrspEighteenPctCad": 1800000,
+        "rrspHitCap": false,
+        "rrspNewRoom2026Cad": 1800000,
+        "rrspTotalRoomCad": 1800000,
+        "rrspRemainingRoomCad": 800000,
+        "tfsaAnnualLimitCad": 700000,
+        "tfsaCumulativeLimitCad": 10900000,
+        "tfsaTotalRoomCad": 700000,
+        "fhsaAnnualLimitCad": 800000,
+        "fhsaLifetimeLimitCad": 4000000,
+        "fhsaAvailableRoomCad": 800000,
+        "totalRegisteredRoomCad": 3300000,
+        "totalPlannedContribCad": 2500000,
+        "rrspTaxRefundCad": 300000,
+        "fhsaTaxRefundCad": 240000,
+        "totalTaxRefundCad": 540000,
+        "totalMonthlyPenaltyCad": 0,
+        "hasOverContribution": false,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1 & 4 & 5: C$100k income, PA C$0, C$10k RRSP @ 30%, C$7k TFSA, C$8k FHSA — 18% of 100k=18,000; TFSA=7,000/109,000; FHSA=8,000; RRSP refund=3,000; FHSA refund=2,400; total refund=5,400"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "200000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "33810.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "48.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 3600000,
+        "rrspHitCap": true,
+        "rrspNewRoom2026Cad": 3381000,
+        "rrspTotalRoomCad": 3381000,
+        "rrspRemainingRoomCad": 0,
+        "fhsaAvailableRoomCad": 0,
+        "rrspTaxRefundCad": 1622880,
+        "totalTaxRefundCad": 1622880,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: C$200k earned income -> 18%=36k capped at 2026 max C$33,810 — 200k*18%=36,000 capped at 33,810; 33,810*48%=16,228.80"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "5000.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 1800000,
+        "rrspNewRoom2026Cad": 1300000,
+        "rrspTotalRoomCad": 1300000,
+        "rrspRemainingRoomCad": 300000,
+        "rrspTaxRefundCad": 300000,
+        "hasOverContribution": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: C$100k income, PA C$5,000 -> C$18,000 - C$5,000 = C$13,000 RRSP room — 18,000 - 5,000 PA = 13,000 new RRSP room; 10k contrib leaves 3k room"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "102000.00",
+        "plannedTfsaContribCad": "109000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "tfsaAnnualLimitCad": 700000,
+        "tfsaCumulativeLimitCad": 10900000,
+        "tfsaTotalRoomCad": 10900000,
+        "tfsaRemainingRoomCad": 0,
+        "tfsaExcessCad": 0,
+        "tfsaMonthlyPenaltyCad": 0
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: TFSA C$7,000 annual + C$102,000 unused (2009–2025) = C$109,000 cumulative — 7,000 + 102,000 = 109,000 exact 2009–2026 cumulative TFSA room"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "0.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspDeductibleContribCad": 1000000,
+        "rrspTaxRefundCad": 300000,
+        "fhsaTaxRefundCad": 0,
+        "totalTaxRefundCad": 300000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: RRSP C$10,000 @ 30% marginal rate, no FHSA -> exact C$3,000 refund — 10,000 * 30% = 3,000.00"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "23000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "10000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspExcessRawCad": 500000,
+        "rrspTaxableExcessCad": 300000,
+        "rrspMonthlyPenaltyCad": 3000,
+        "tfsaExcessCad": 300000,
+        "tfsaMonthlyPenaltyCad": 3000,
+        "totalMonthlyPenaltyCad": 6000,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6: Over-contribution penalties — RRSP C$23k (C$3k taxable -> C$30/mo) + TFSA C$10k (C$3k -> C$30/mo) — RRSP 23k-18k=5k excess - 2k grace = 3k * 1% = C$30/mo; TFSA 10k-7k=3k * 1% = C$30/mo; total C$60/mo"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "187833.30",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 3380999,
+        "rrspHitCap": false,
+        "rrspNewRoom2026Cad": 3380999
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Cap Cliff Below: C$187,833.30 * 18% = C$33,809.994 -> C$33,809.99 (not capped) — 18783330*18/100=3380999.4 -> HALF_UP 3380999 < 3381000"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "187833.31",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 3381000,
+        "rrspHitCap": true,
+        "rrspNewRoom2026Cad": 3381000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Cap Cliff At: C$187,833.31 * 18% = C$33,809.9958 -> C$33,810.00 (hits cap) — 18783331*18/100=3380999.58 -> HALF_UP 3381000 == cap"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "187833.34",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 3381000,
+        "rrspHitCap": true,
+        "rrspNewRoom2026Cad": 3381000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Cap Cliff Above: C$187,833.34 * 18% = C$33,810.0012 -> capped at C$33,810.00 — Capped at 33,810.00"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "250000.00",
+        "pensionAdjustmentCad": "15000.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 4500000,
+        "rrspHitCap": true,
+        "rrspNewRoom2026Cad": 1881000,
+        "rrspTotalRoomCad": 1881000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "High earner C$250k with PA C$15,000 -> cap applied BEFORE PA (33,810 - 15,000 = 18,810) — min(33810, 45000) - 15000 = 18,810.00 (PA reduces capped room, not 18%)"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "50000.00",
+        "pensionAdjustmentCad": "12000.00",
+        "unusedRrspRoomCad": "4000.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 900000,
+        "rrspNewRoom2026Cad": 0,
+        "rrspTotalRoomCad": 400000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "PA exceeds 18% room -> RRSP new room floored at C$0 (not negative) — max(0, 9000 - 12000) = 0; + 4,000 unused = 4,000 total room"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "0.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "15000.00",
+        "plannedRrspContribCad": "15000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 0,
+        "rrspNewRoom2026Cad": 0,
+        "rrspTotalRoomCad": 1500000,
+        "rrspRemainingRoomCad": 0,
+        "rrspTaxRefundCad": 450000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Zero earned income -> C$0 new RRSP room, unused carry-forward preserved — 0 new room + 15,000 unused = 15,000; 15k*30%=4,500"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "20000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspDeductibleContribCad": 1800000,
+        "rrspTaxRefundCad": 540000,
+        "rrspExcessRawCad": 200000,
+        "rrspTaxableExcessCad": 0,
+        "rrspMonthlyPenaltyCad": 0,
+        "hasOverContribution": true,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Grace Buffer Exact: C$20,000 on C$18,000 room -> C$2,000 raw excess, C$0 taxable, C$0 penalty — Excess 2,000 fits inside CRA C$2,000 grace cushion; deductible capped at room 18,000 (refund 5,400)"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "20000.50",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspExcessRawCad": 200050,
+        "rrspTaxableExcessCad": 50,
+        "rrspMonthlyPenaltyCad": 1,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Grace Buffer + C$0.50: C$20,000.50 -> C$0.50 taxable -> C$0.01/mo penalty (HALF_UP) — 50 cents * 1% = 0.50 cents -> HALF_UP rounds to 1 cent (C$0.01/mo)"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "20100.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspExcessRawCad": 210000,
+        "rrspTaxableExcessCad": 10000,
+        "rrspMonthlyPenaltyCad": 100,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "RRSP Grace Buffer + C$100: C$20,100 -> C$100 taxable -> C$1.00/mo penalty — 100.00 * 1% = C$1.00/mo"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_carry",
+        "plannedFhsaContribCad": "16000.00",
+        "marginalTaxRatePct": "29.65"
+      },
+      "expected": {
+        "fhsaAvailableRoomCad": 1600000,
+        "fhsaDeductibleContribCad": 1600000,
+        "fhsaRemainingRoomCad": 0,
+        "fhsaTaxRefundCad": 474400,
+        "fhsaExcessCad": 0,
+        "fhsaMonthlyPenaltyCad": 0
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "FHSA Eligible Carry-Forward: C$16,000 room, C$16,000 contrib @ 29.65% -> C$4,744.00 FHSA refund — 16,000 * 29.65% = 4,744.00; 0 excess"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "10000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "fhsaAvailableRoomCad": 800000,
+        "fhsaDeductibleContribCad": 800000,
+        "fhsaTaxRefundCad": 240000,
+        "fhsaExcessCad": 200000,
+        "fhsaMonthlyPenaltyCad": 2000,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "FHSA Over-Contribution on eligible_new: C$10,000 on C$8,000 room -> C$2,000 excess -> C$20/mo penalty — FHSA has C$0 grace buffer: 2,000 * 1% = C$20/mo; deductible capped at 8,000"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "fhsaAvailableRoomCad": 0,
+        "fhsaDeductibleContribCad": 0,
+        "fhsaTaxRefundCad": 0,
+        "fhsaExcessCad": 800000,
+        "fhsaMonthlyPenaltyCad": 8000,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "FHSA Not Eligible with C$8,000 contrib -> entire C$8,000 is excess -> C$80/mo penalty, C$0 refund — Not eligible = C$0 room; 8,000 * 1% = C$80/mo"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_carry",
+        "plannedFhsaContribCad": "20000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "fhsaAvailableRoomCad": 1600000,
+        "fhsaDeductibleContribCad": 1600000,
+        "fhsaExcessCad": 400000,
+        "fhsaMonthlyPenaltyCad": 4000,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "FHSA Over-Contribution on eligible_carry: C$20,000 on C$16,000 room -> C$4,000 excess -> C$40/mo — 20k - 16k = 4k * 1% = C$40/mo"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7001.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "tfsaExcessCad": 100,
+        "tfsaMonthlyPenaltyCad": 1,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "TFSA Over-Contribution C$7,001 on C$7,000 room -> C$1 excess -> C$0.01/mo penalty — TFSA has C$0 grace buffer: 1.00 * 1% = C$0.01/mo"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "25000.00",
+        "plannedTfsaContribCad": "20000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "tfsaTotalRoomCad": 3200000,
+        "tfsaRemainingRoomCad": 1200000,
+        "tfsaExcessCad": 0,
+        "tfsaMonthlyPenaltyCad": 0
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "TFSA Unused Room C$25,000 -> C$32,000 total room, C$20,000 contrib -> C$12,000 remaining — 7,000 + 25,000 = 32,000; 32k - 20k = 12,000 remaining"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "5000.00",
+        "unusedRrspRoomCad": "2000.00",
+        "plannedRrspContribCad": "15000.00",
+        "tfsaUnusedRoomCad": "14000.00",
+        "plannedTfsaContribCad": "10000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "31.48"
+      },
+      "expected": {
+        "rrspNewRoom2026Cad": 1300000,
+        "rrspTotalRoomCad": 1500000,
+        "rrspRemainingRoomCad": 0,
+        "tfsaTotalRoomCad": 2100000,
+        "tfsaRemainingRoomCad": 1100000,
+        "fhsaAvailableRoomCad": 0,
+        "totalRegisteredRoomCad": 3600000,
+        "rrspTaxRefundCad": 472200,
+        "totalTaxRefundCad": 472200,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Preset pensionWorker: C$100k, PA C$5k, unused RRSP C$2k -> C$15k room; TFSA C$21k room; 31.48% MTR — 15,000 * 31.48% = 4,722.00"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "95000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "5000.00",
+        "plannedRrspContribCad": "12000.00",
+        "tfsaUnusedRoomCad": "7000.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_carry",
+        "plannedFhsaContribCad": "16000.00",
+        "marginalTaxRatePct": "29.65"
+      },
+      "expected": {
+        "rrspNewRoom2026Cad": 1710000,
+        "rrspTotalRoomCad": 2210000,
+        "rrspRemainingRoomCad": 1010000,
+        "tfsaTotalRoomCad": 1400000,
+        "fhsaAvailableRoomCad": 1600000,
+        "totalRegisteredRoomCad": 5210000,
+        "rrspTaxRefundCad": 355800,
+        "fhsaTaxRefundCad": 474400,
+        "totalTaxRefundCad": 830200,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Preset firstHomeBuyer: C$95k, unused RRSP C$5k -> C$22.1k room; FHSA C$16k; 29.65% MTR — 95k*18%=17,100+5,000=22,100; RRSP refund 12k*29.65%=3,558; FHSA 16k*29.65%=4,744; sum=8,302"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "0.00"
+      },
+      "expected": {
+        "rrspTaxRefundCad": 0,
+        "fhsaTaxRefundCad": 0,
+        "totalTaxRefundCad": 0
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Zero marginal tax rate (0.00%) -> C$0 tax refund on RRSP & FHSA — 0% marginal tax rate yields C$0 refund"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "60.00"
+      },
+      "expected": {
+        "rrspTaxRefundCad": 600000,
+        "fhsaTaxRefundCad": 480000,
+        "totalTaxRefundCad": 1080000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Maximum marginal tax rate (60.00%) -> C$6,000 RRSP + C$4,800 FHSA = C$10,800 refund — 10,000*60%=6,000; 8,000*60%=4,800; sum=10,800"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "0.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "0.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "totalPlannedContribCad": 0,
+        "rrspRemainingRoomCad": 1800000,
+        "tfsaRemainingRoomCad": 700000,
+        "fhsaRemainingRoomCad": 800000,
+        "totalTaxRefundCad": 0,
+        "totalMonthlyPenaltyCad": 0,
+        "hasOverContribution": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "All planned contributions C$0 -> full room remaining, C$0 refund, C$0 penalty — 0 contributions leaves 18k + 7k + 8k = 33k remaining"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "25000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "12000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "13000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspExcessRawCad": 700000,
+        "rrspTaxableExcessCad": 500000,
+        "rrspMonthlyPenaltyCad": 5000,
+        "tfsaExcessCad": 500000,
+        "tfsaMonthlyPenaltyCad": 5000,
+        "fhsaExcessCad": 500000,
+        "fhsaMonthlyPenaltyCad": 5000,
+        "totalMonthlyPenaltyCad": 15000,
+        "hasOverContribution": true,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Triple over-contribution across RRSP, TFSA & FHSA simultaneously — RRSP (25k-18k-2k)*1%=50; TFSA (12k-7k)*1%=50; FHSA (13k-8k)*1%=50; total C$150/mo"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "55555.55",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 1000000,
+        "rrspNewRoom2026Cad": 1000000
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "HALF_UP rounding on 18% earned income: C$55,555.55 * 18% = C$9,999.999 -> C$10,000.00 — 5555555 * 18 / 100 = 999999.9 -> HALF_UP 1000000 (C$10,000.00)"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "1234.56",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "33.33"
+      },
+      "expected": {
+        "rrspTaxRefundCad": 41148,
+        "totalTaxRefundCad": 41148
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "HALF_UP rounding on tax refund: C$1,234.56 @ 33.33% = C$411.478848 -> C$411.48 — 123456 * 3333 / 10000 = 41147.8848 -> HALF_UP 41148 cents (C$411.48)"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "300000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "33810.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "53.31"
+      },
+      "expected": {
+        "rrspNewRoom2026Cad": 3381000,
+        "rrspTaxRefundCad": 1802411,
+        "totalTaxRefundCad": 1802411
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Quebec top bracket 53.31% on max C$33,810 RRSP -> C$18,024.11 refund — 3381000 * 5331 / 10000 = 1802411.1 -> HALF_UP 1802411 (C$18,024.11)"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "25000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "4500.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "20.05"
+      },
+      "expected": {
+        "rrspNewRoom2026Cad": 450000,
+        "rrspRemainingRoomCad": 0,
+        "rrspTaxRefundCad": 90225,
+        "totalTaxRefundCad": 90225
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Low-income earner C$25,000 (18% = C$4,500) @ 20.05% Ontario lowest bracket — 450000 * 2005 / 10000 = 90225 (C$902.25)"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "250000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "120000.00",
+        "plannedRrspContribCad": "153810.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "not_eligible",
+        "plannedFhsaContribCad": "0.00",
+        "marginalTaxRatePct": "50.00"
+      },
+      "expected": {
+        "rrspNewRoom2026Cad": 3381000,
+        "rrspTotalRoomCad": 15381000,
+        "rrspRemainingRoomCad": 0,
+        "rrspTaxRefundCad": 7690500,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Large unused RRSP carry-forward C$120,000 + max 2026 room C$33,810 = C$153,810 total — 33,810 + 120,000 = 153,810; 50% refund = 76,905.00"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "100000.00",
+        "pensionAdjustmentCad": "0.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "10000.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_carry",
+        "plannedFhsaContribCad": "40000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "fhsaAvailableRoomCad": 1600000,
+        "fhsaDeductibleContribCad": 1600000,
+        "fhsaExcessCad": 2400000,
+        "fhsaMonthlyPenaltyCad": 24000,
+        "hasPenalty": true
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "FHSA lifetime ceiling input C$40,000 on eligible_carry (C$16k room) -> C$24k excess -> C$240/mo — 40,000 - 16,000 = 24,000 excess * 1% = C$240/mo"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ca-rrsp-tfsa-2026",
+      "input": {
+        "priorYearEarnedIncomeCad": "5000000.00",
+        "pensionAdjustmentCad": "33810.00",
+        "unusedRrspRoomCad": "0.00",
+        "plannedRrspContribCad": "0.00",
+        "tfsaUnusedRoomCad": "0.00",
+        "plannedTfsaContribCad": "7000.00",
+        "fhsaEligibility": "eligible_new",
+        "plannedFhsaContribCad": "8000.00",
+        "marginalTaxRatePct": "30.00"
+      },
+      "expected": {
+        "rrspEighteenPctCad": 90000000,
+        "rrspHitCap": true,
+        "rrspNewRoom2026Cad": 0,
+        "rrspTotalRoomCad": 0,
+        "hasPenalty": false
+      },
+      "sourceRefs": [
+        "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+      ],
+      "derivation": [
+        "Ultra-high earner C$5,000,000 max input -> capped at C$33,810, PA C$33,810 -> C$0 new room — 5M*18%=900k capped at 33,810; 33,810 - 33,810 PA = 0 new room"
+      ]
+    }
+  ]
+}

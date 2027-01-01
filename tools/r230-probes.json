@@ -1,0 +1,359 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "100,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "500000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "100000",
+        10000000
+      ],
+      [
+        "100000.00",
+        10000000
+      ],
+      [
+        "187833.31",
+        18783331
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "100000.123",
+        null
+      ]
+    ],
+    "basis": "CA-RRSP-INCOME: Strict non-negative CAD money parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "priorYearEarnedIncomeField": {
+      "field": "priorYearEarnedIncomeCad",
+      "outputId": "rrspNewRoom2026Cad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "100000.00",
+        1800000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "100,000.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "Prior-year earned income in CAD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "pensionAdjustmentField": {
+      "field": "pensionAdjustmentCad",
+      "outputId": "rrspNewRoom2026Cad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        1300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ],
+        [
+          "5000.123",
+          null
+        ]
+      ],
+      "basis": "Prior-year Pension Adjustment (PA) in CAD (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "unusedRrspRoomField": {
+      "field": "unusedRrspRoomCad",
+      "outputId": "rrspTotalRoomCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        2300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ]
+      ],
+      "basis": "Unused RRSP room carried forward in CAD (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "plannedRrspContribField": {
+      "field": "plannedRrspContribCad",
+      "outputId": "rrspTaxRefundCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10000.00",
+        300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "10,000.00",
+          null
+        ]
+      ],
+      "basis": "Planned 2026 RRSP contribution in CAD (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "tfsaUnusedRoomField": {
+      "field": "tfsaUnusedRoomCad",
+      "outputId": "tfsaTotalRoomCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "14000.00",
+        2100000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "14,000.00",
+          null
+        ]
+      ],
+      "basis": "Unused prior-year TFSA room in CAD (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "plannedTfsaContribField": {
+      "field": "plannedTfsaContribCad",
+      "outputId": "tfsaMonthlyPenaltyCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "7000.00",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "7,000.00",
+          null
+        ]
+      ],
+      "basis": "Planned 2026 TFSA contribution in CAD (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "fhsaEligibilityField": {
+      "field": "fhsaEligibility",
+      "outputId": "fhsaAvailableRoomCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "eligible_carry",
+        1600000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "eligible",
+          null
+        ],
+        [
+          "closed",
+          null
+        ]
+      ],
+      "basis": "FHSA eligibility enum (eligible_new / eligible_carry / not_eligible)"
+    },
+    "plannedFhsaContribField": {
+      "field": "plannedFhsaContribCad",
+      "outputId": "fhsaTaxRefundCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "8000.00",
+        240000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "40000.01",
+          null
+        ],
+        [
+          "8,000.00",
+          null
+        ]
+      ],
+      "basis": "Planned 2026 FHSA contribution in CAD (0.00..40000.00, ungrouped, <=2dp)"
+    },
+    "marginalTaxRateField": {
+      "field": "marginalTaxRatePct",
+      "outputId": "rrspTaxRefundCad",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "30.00",
+        300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "60.01",
+          null
+        ],
+        [
+          "30.123",
+          null
+        ]
+      ],
+      "basis": "Combined federal + provincial marginal tax rate % (0.00..60.00, <=2dp)"
+    }
+  },
+  "boundaries": {
+    "rrspCapCliff": {
+      "field": "priorYearEarnedIncomeCad",
+      "outputId": "rrspHitCap",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "187833.30",
+        false
+      ],
+      "at": [
+        "187833.31",
+        true
+      ],
+      "after": [
+        "187833.32",
+        true
+      ],
+      "basis": "2026 CRA RRSP dollar cap C$33,810.00: 187,833.30*18%=33,809.994->33,809.99 (false); 187,833.31*18%=33,809.9958->33,810.00 (true)"
+    },
+    "rrspGraceBufferCliff": {
+      "field": "plannedRrspContribCad",
+      "outputId": "rrspTaxableExcessCad",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "19999.99",
+        0
+      ],
+      "at": [
+        "20000.00",
+        0
+      ],
+      "after": [
+        "20000.01",
+        1
+      ],
+      "basis": "CRA RRSP C$2,000 lifetime grace cushion on default C$18,000 room: <= C$20,000.00 has C$0 taxable excess; C$20,000.01 has C$0.01 taxable excess"
+    },
+    "tfsaZeroGraceCliff": {
+      "field": "plannedTfsaContribCad",
+      "outputId": "tfsaExcessCad",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "6999.99",
+        0
+      ],
+      "at": [
+        "7000.00",
+        0
+      ],
+      "after": [
+        "7000.01",
+        1
+      ],
+      "basis": "CRA TFSA C$7,000 annual limit with C$0 grace cushion: <= C$7,000.00 has C$0 excess; C$7,000.01 has C$0.01 excess"
+    }
+  }
+}

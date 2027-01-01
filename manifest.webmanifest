@@ -1,22 +1,29 @@
 {
-  "name": "Canada RRSP / TFSA / FHSA",
-  "short_name": "RRSP·TFSA·FHSA",
-  "lang": "en-CA",
-  "start_url": "./",
+  "name": "Canada RRSP · TFSA · FHSA (2026)",
+  "short_name": "CA RRSP TFSA FHSA",
+  "description": "Calculate 2026 Canada CRA registered account limits offline: RRSP 18% earned income (max C$33,810) minus Pension Adjustment + unused room, TFSA C$7,000 annual / C$109,000 cumulative, FHSA C$8,000/yr (C$40,000 lifetime), tax refund estimate, and 1%/month over-contribution penalty.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#b91c1c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,0 +1,89 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "CA-RRSP-INCOME: Strict non-negative CAD money parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "priorYearEarnedIncomeField": {
+      "kind": "field",
+      "basis": "Prior-year earned income in CAD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "pensionAdjustmentField": {
+      "kind": "field",
+      "basis": "Prior-year Pension Adjustment (PA) in CAD (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "unusedRrspRoomField": {
+      "kind": "field",
+      "basis": "Unused RRSP room carried forward in CAD (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "plannedRrspContribField": {
+      "kind": "field",
+      "basis": "Planned 2026 RRSP contribution in CAD (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "tfsaUnusedRoomField": {
+      "kind": "field",
+      "basis": "Unused prior-year TFSA room in CAD (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "plannedTfsaContribField": {
+      "kind": "field",
+      "basis": "Planned 2026 TFSA contribution in CAD (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "fhsaEligibilityField": {
+      "kind": "field",
+      "basis": "FHSA eligibility enum (eligible_new / eligible_carry / not_eligible)",
+      "regional": true
+    },
+    "plannedFhsaContribField": {
+      "kind": "field",
+      "basis": "Planned 2026 FHSA contribution in CAD (0.00..40000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "marginalTaxRateField": {
+      "kind": "field",
+      "basis": "Combined federal + provincial marginal tax rate % (0.00..60.00, <=2dp)",
+      "regional": true
+    },
+    "rrspCapCliff": {
+      "kind": "boundary",
+      "basis": "2026 CRA RRSP dollar cap C$33,810.00: 187,833.30*18%=33,809.994->33,809.99 (false); 187,833.31*18%=33,809.9958->33,810.00 (true)",
+      "regional": true
+    },
+    "rrspGraceBufferCliff": {
+      "kind": "boundary",
+      "basis": "CRA RRSP C$2,000 lifetime grace cushion on default C$18,000 room: <= C$20,000.00 has C$0 taxable excess; C$20,000.01 has C$0.01 taxable excess",
+      "regional": true
+    },
+    "tfsaZeroGraceCliff": {
+      "kind": "boundary",
+      "basis": "CRA TFSA C$7,000 annual limit with C$0 grace cushion: <= C$7,000.00 has C$0 excess; C$7,000.01 has C$0.01 excess",
+      "regional": true
+    }
+  }
+}
